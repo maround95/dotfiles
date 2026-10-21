@@ -41,6 +41,7 @@
     ./docker.nix
     ./wayland.nix
     ./hyprland.nix
+    ./hyprland-apps.nix
     ./plasma.nix
     ./sway.nix
     ./dunst.nix

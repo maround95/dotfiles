@@ -1,15 +1,27 @@
 { ... }:
 {
-  flake.modules.homeManager.waybar = { pkgs, ... }: {
-    home.packages = [ pkgs.waybar ];
+  flake.modules.homeManager.waybar = { lib, pkgs, config, ... }:
+    let
+      configuration = config.custom.waybar.configuration;
+    in
+    {
+      options.custom.waybar.configuration = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Waybar configuration selected by the active desktop integration.";
+      };
 
-    xdg.configFile."waybar" = {
-      source = ./config;
-      recursive = true;
+      config = {
+        home.packages = [ pkgs.waybar ];
+
+        xdg.configFile."waybar" = lib.mkIf (configuration != null) {
+          source = pkgs.runCommand "waybar-config" { } ''
+            mkdir -p "$out"
+            cp -r ${./config}/. "$out"/
+            cp ${configuration} "$out/config"
+          '';
+          recursive = true;
+        };
+      };
     };
-
-    wayland.windowManager.hyprland.settings.exec-once = [
-      "waybar"
-    ];
-  };
 }

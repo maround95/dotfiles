@@ -1,12 +1,18 @@
-{ ... }:
+{ lib, ... }:
 {
   flake.modules.homeManager.wlogout = { config, ... }: {
-    xdg.configFile."wlogout/icons" = {
+    options.custom.desktop.logoutCommand = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Command used by the logout menu to end the active desktop session.";
+    };
+    config = {
+      xdg.configFile."wlogout/icons" = {
       source = ./wlogout-icons;
       recursive = true;
     };
 
-    programs.wlogout = {
+      programs.wlogout = {
       enable = true;
       style = ''
         @import "${config.home.homeDirectory}/.cache/wallust/wlogout.css";
@@ -103,12 +109,12 @@
           text = "Hibernate";
           keybind = "h";
         }
-        {
-          label = "logout";
-          action = "hyprctl dispatch exit";
-          text = "Exit";
-          keybind = "e";
-        }
+      ] ++ lib.optional (config.custom.desktop.logoutCommand != null) {
+        label = "logout";
+        action = config.custom.desktop.logoutCommand;
+        text = "Exit";
+        keybind = "e";
+      } ++ [
         {
           label = "shutdown";
           action = "systemctl poweroff";
@@ -128,6 +134,7 @@
           keybind = "r";
         }
       ];
+      };
     };
   };
 }
