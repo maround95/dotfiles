@@ -8,6 +8,10 @@
     unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
+    nix-wrapper-modules = {
+      url = "github:nix-community/nix-wrapper-modules/e40208b34e08f764e6b972eb0ee919706e960eb2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     fenix.url = "github:nix-community/fenix";
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
@@ -69,6 +73,7 @@
         ./aspects
         ./profiles
         ./outputs
+        ./wrappers
       ];
     }
     // {
