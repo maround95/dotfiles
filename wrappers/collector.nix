@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 {
   imports = [ inputs.nix-wrapper-modules.flakeModules.wrappers ];
 
@@ -26,6 +26,46 @@
         substitute "${mango}/share/wayland-sessions/mango.desktop" "$desktop" \
           --replace-fail 'Exec=mango' "Exec=$out/bin/mango"
       '';
+    };
+
+  flake.modules.nixos.mango =
+    { pkgs, ... }:
+    let
+      mango = config.flake.wrappers.mangowc.wrap ({ ... }: {
+        inherit pkgs;
+        settings = {
+          bind = [
+            "SUPER,Q,killclient"
+            "SUPER,D,spawn,rofi -show drun -replace -i"
+            "SUPER,P,spawn,grimblast copy area"
+          ];
+        };
+      });
+    in
+    {
+      environment.systemPackages = [ mango ];
+      custom.desktop.sessions.mango = {
+        name = "mango";
+        cmd = "${mango}/bin/mango";
+      };
+    };
+
+  flake.modules.homeManager.mango-apps =
+    { pkgs, ... }:
+    let
+      mango = config.flake.wrappers.mangowc.wrap ({ ... }: {
+        inherit pkgs;
+        settings = {
+          bind = [
+            "SUPER,Q,killclient"
+            "SUPER,D,spawn,rofi -show drun -replace -i"
+            "SUPER,P,spawn,grimblast copy area"
+          ];
+        };
+      });
+    in
+    {
+      home.packages = [ mango ];
     };
 
   perSystem =

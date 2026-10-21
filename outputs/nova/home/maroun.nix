@@ -31,6 +31,7 @@ in
     flakeModules.homeManager.platform-linux
     flakeModules.homeManager.profile-shell-maroun
     flakeModules.homeManager.profile-desktop-hyprland
+    flakeModules.homeManager.profile-desktop-mango
     flakeModules.homeManager.misc
     flakeModules.homeManager.sops
   ]

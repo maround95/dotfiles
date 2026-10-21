@@ -20,6 +20,7 @@
       config.flake.modules.nixos.profile-laptop
       config.flake.modules.nixos.profile-development
       config.flake.modules.nixos.profile-desktop-hyprland
+      config.flake.modules.nixos.profile-desktop-mango
       config.flake.modules.nixos.misc
       config.flake.modules.nixos.homeManager
 
