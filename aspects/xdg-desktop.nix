@@ -22,23 +22,6 @@
         };
       };
 
-      portal = {
-        enable = true;
-        config = {
-          common.default = [ "kde" ];
-          kde.default = [ "kde" ];
-          hyprland.default = [
-            "hyprland"
-            "gtk"
-          ];
-        };
-        extraPortals = with pkgs; [
-          kdePackages.xdg-desktop-portal-kde
-          xdg-desktop-portal-gtk
-        ];
-
-      };
-
     };
 
     services.kdeconnect = {

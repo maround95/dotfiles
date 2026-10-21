@@ -1,6 +1,12 @@
 { ... }:
 {
-  flake.modules.homeManager.waybar = { lib, pkgs, config, ... }:
+  flake.modules.homeManager.waybar =
+    {
+      lib,
+      pkgs,
+      config,
+      ...
+    }:
     let
       configuration = config.custom.waybar.configuration;
     in
@@ -12,7 +18,13 @@
       };
 
       config = {
-        home.packages = [ pkgs.waybar ];
+        programs.waybar = {
+          enable = true;
+          systemd = {
+            enable = true;
+            targets = [ config.wayland.systemd.target ];
+          };
+        };
 
         xdg.configFile."waybar" = lib.mkIf (configuration != null) {
           source = pkgs.runCommand "waybar-config" { } ''

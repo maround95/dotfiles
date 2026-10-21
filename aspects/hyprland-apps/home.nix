@@ -1,4 +1,9 @@
-{ lib, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
   cachePath = "${config.home.homeDirectory}/.cache/wallust";
 in
@@ -25,15 +30,23 @@ in
   custom.desktop.logoutCommand = "hyprctl dispatch exit";
   custom.waybar.configuration = ../waybar/config/hyprland.jsonc;
 
-  wayland.windowManager.hyprland.settings = {
-    exec-once = [
-      "waybar"
-      "swayosd-libinput-backend"
-      "swayosd-server"
-      "wl-paste --type text --watch cliphist store"
-      "wl-paste --type image --watch cliphist store"
+  xdg.portal = {
+    enable = true;
+    config = {
+      common.default = [ "kde" ];
+      kde.default = [ "kde" ];
+      hyprland.default = [
+        "hyprland"
+        "gtk"
+      ];
+    };
+    extraPortals = with pkgs; [
+      kdePackages.xdg-desktop-portal-kde
+      xdg-desktop-portal-gtk
     ];
+  };
 
+  wayland.windowManager.hyprland.settings = {
     bindl = [
       ", XF86AudioMute, exec, swayosd-client --output-volume mute-toggle"
       ", XF86AudioMicMute, exec, swayosd-client --input-volume mute-toggle"
