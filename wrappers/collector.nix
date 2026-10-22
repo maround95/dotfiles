@@ -33,13 +33,7 @@
     let
       mango = config.flake.wrappers.mangowc.wrap ({ ... }: {
         inherit pkgs;
-        settings = {
-          bind = [
-            "SUPER,Q,killclient"
-            "SUPER,D,spawn,rofi -show drun -replace -i"
-            "SUPER,P,spawn,grimblast copy area"
-          ];
-        };
+        imports = [ ./mango-bindings.nix ];
       });
     in
     {
@@ -55,13 +49,7 @@
     let
       mango = config.flake.wrappers.mangowc.wrap ({ ... }: {
         inherit pkgs;
-        settings = {
-          bind = [
-            "SUPER,Q,killclient"
-            "SUPER,D,spawn,rofi -show drun -replace -i"
-            "SUPER,P,spawn,grimblast copy area"
-          ];
-        };
+        imports = [ ./mango-bindings.nix ];
       });
     in
     {
