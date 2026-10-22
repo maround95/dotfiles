@@ -12,7 +12,6 @@ in
     ({ lib, ... }: {
       wayland.windowManager.hyprland.settings.bind = lib.mkBefore [
         "$mod, D, exec, rofi -show drun -replace -i"
-        "$mod, P, exec, ${lib.getExe config.custom.desktop.projectPicker}"
       ];
     })
     ({ lib, ... }: {

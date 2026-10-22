@@ -48,7 +48,7 @@ in
       "ALT,Return,togglefullscreen"
       "SUPER,V,spawn,${lib.getExe clipboard}"
       "SUPER,E,spawn,${lib.getExe pkgs.nautilus}"
-      # P is exclusively screenshots; the project picker stays unbound.
+      # P is exclusively screenshots.
       "SUPER,P,spawn,${lib.getExe screenshot} copy"
       "SUPER+SHIFT,P,spawn,${lib.getExe screenshot} save"
       "NONE,Print,spawn,${lib.getExe screenshot} copy"
