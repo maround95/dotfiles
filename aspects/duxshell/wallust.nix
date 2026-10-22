@@ -69,10 +69,16 @@ let
       temporary="$(mktemp "$cache/.duxshell.XXXXXX")"
       trap 'rm -f "$temporary"' EXIT
       cp "$source" "$temporary"
-      jq -e --argjson keys ${lib.escapeShellArg (builtins.toJSON (builtins.attrNames roles))} '
+      if ! jq -e --argjson keys ${lib.escapeShellArg (builtins.toJSON (builtins.attrNames roles))} '
         . as $theme | all($keys[];
           $theme[.] | type == "string" and test("^#[0-9a-fA-F]{6}$"))
-      ' "$temporary" >/dev/null
+      ' "$temporary" >/dev/null; then
+        # A partial/invalid generation must not prevent the shell from starting.
+        if [ -s ${lib.escapeShellArg live} ]; then
+          exit 0
+        fi
+        cp ${fallback} "$temporary"
+      fi
       mv -f "$temporary" ${lib.escapeShellArg live}
     '';
   };
@@ -90,7 +96,7 @@ let
       mkdir -p ${lib.escapeShellArg cache}
       exec 9>${lib.escapeShellArg "${cache}/duxshell-generation.lock"}
       flock 9
-      wallust run "$wallpaper"
+      wallust run -- "$wallpaper"
     '';
   };
 in

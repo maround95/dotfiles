@@ -19,6 +19,69 @@ The starter keeps the architecture intentionally small:
 Aspects with companion files live in their own directory with a `default.nix` entry point.
 Standalone aspects remain single `.nix` files. Profiles live alongside aspects, grouped by module family.
 
+## Desktop shell providers
+
+The Hyprland and Mango integrations select their desktop shell independently:
+
+```nix
+custom.desktop.shells = {
+  mango = "dms";
+  hyprland = "waybar";
+};
+```
+
+These are Nova's selections; other hosts retain Waybar. Embedded Home Manager
+inherits the system selections so the Mango login wrapper and user configuration
+agree. Standalone Home Manager can set the same options directly. To use Dux in
+Hyprland too, change only `custom.desktop.shells.hyprland` to `"dms"`.
+
+`waybar` selects the existing bar, launcher, Dunst, SwayOSD, wallpaper daemon and
+clipboard watchers. `dms` selects Dux Shell 2.0, pinned through the `duxshell`
+input. Services start only for their assigned compositor sessions; both sets of
+packages can remain installed when the sessions use different providers.
+This assumes one graphical session per user at a time, not concurrent isolated
+sessions sharing the same user service manager.
+
+```nix
+home-manager.users.maroun.custom.duxshell = {
+  layout = "island"; # "bar", "island", or "frame"
+  island = {
+    floating = false;
+    interactionMode = "click"; # or "hybrid"
+    satellites = false;
+  };
+  theming = "wallust"; # or "static" for the built-in purple theme
+  settingsMode = "declarative"; # or "seeded"
+  settings = { }; # Additional upstream Dux settings
+};
+```
+
+Dux 2.0 settings live under `~/.config/dms`. Declarative mode manages
+`settings.json` with Nix; UI edits are not persistent configuration. Seeded mode
+creates a writable settings file only when absent and leaves subsequent edits
+alone. Back up/migrate existing preferences explicitly before changing ownership
+modes; Home Manager will not silently replace an unmanaged settings file.
+Session state remains unmanaged, and the wallpaper-hook plugin is declarative.
+
+Wallust mode uses a custom Dux theme, with staged writes published atomically and
+a Nightfox fallback for the first launch. Dux's global wallpaper-selection hook
+runs Wallust; manual Wallust commands also update the theme while Dux is active.
+There is one palette source, not automatic per-monitor palette arbitration.
+Wallust snapshots its palette for later template regeneration without resetting
+it on rebuild. Matugen is disabled in both theme modes; GTK/Qt theme ownership
+remains unchanged.
+
+`Super+A` launches applications, `Super+Q` closes the active window once, and
+`Super+D` is unbound in both compositors. Nix owns compositor configuration: do
+not run `dms setup` against the generated Mango wrapper. Dux does not change the
+greeter, preferred compositor, or idle/lid/suspend policy.
+
+Quick evaluation-only checks (no builds, activation, or runtime tests):
+
+```sh
+nix eval --impure --json --expr 'import ./tests/desktop-shell.nix { flake = builtins.getFlake (toString ./.); }'
+```
+
 ## Package and channel model
 
 - `core/pkgs.nix` owns the per-system channel context through flake-parts `perSystem`

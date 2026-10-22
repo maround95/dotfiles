@@ -1,7 +1,8 @@
 { config, inputs, ... }:
 let
   flakeConfig = config;
-  mkMango = { pkgs, backend }:
+  mkMango =
+    { pkgs, backend }:
     flakeConfig.flake.wrappers.mangowc.wrap {
       inherit pkgs;
       imports = [ ./mango-bindings.nix ];
@@ -15,7 +16,12 @@ in
   imports = [ inputs.nix-wrapper-modules.flakeModules.wrappers ];
 
   flake.wrappers.mangowc =
-    { wlib, pkgs, lib, ... }:
+    {
+      wlib,
+      pkgs,
+      lib,
+      ...
+    }:
     let
       mango = pkgs.mango.overrideAttrs (_: {
         version = "0.18.2";
@@ -41,9 +47,18 @@ in
     };
 
   flake.modules.nixos.mango =
-    { config, flakeModules, lib, pkgs, ... }:
+    {
+      config,
+      flakeModules,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      mango = mkMango { inherit pkgs; backend = config.custom.desktop.shells.mango; };
+      mango = mkMango {
+        inherit pkgs;
+        backend = config.custom.desktop.shells.mango;
+      };
     in
     {
       imports = [ flakeModules.nixos.desktop-shell ];
@@ -63,19 +78,34 @@ in
     };
 
   flake.modules.homeManager.mango-apps =
-    { config, flakeModules, lib, osConfig ? null, pkgs, ... }:
+    {
+      config,
+      flakeModules,
+      lib,
+      osConfig ? null,
+      pkgs,
+      ...
+    }:
     let
       systemMango = if osConfig == null then null else osConfig.custom.desktop.mango.package or null;
-      mango = if systemMango != null then systemMango else
-        mkMango { inherit pkgs; backend = config.custom.desktop.shells.mango; };
+      mango =
+        if systemMango != null then
+          systemMango
+        else
+          mkMango {
+            inherit pkgs;
+            backend = config.custom.desktop.shells.mango;
+          };
     in
     {
       imports = [ flakeModules.homeManager.desktop-shell ];
-      assertions = [{
-        assertion = systemMango == null ||
-          config.custom.desktop.shells.mango == osConfig.custom.desktop.shells.mango;
-        message = "Home Manager's Mango shell provider must match the system Mango wrapper.";
-      }];
+      assertions = [
+        {
+          assertion =
+            systemMango == null || config.custom.desktop.shells.mango == osConfig.custom.desktop.shells.mango;
+          message = "Home Manager's Mango shell provider must match the system Mango wrapper.";
+        }
+      ];
       home.packages = [ mango ];
       custom.desktop.sessionTargets.mango = "mango-session.target";
       systemd.user.targets.mango-session.Unit = {

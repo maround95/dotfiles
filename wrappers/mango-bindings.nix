@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   dux = config.desktopShell.backend == "dms";
   ipc = "${lib.getExe config.desktopShell.package} ipc call";
@@ -37,7 +42,10 @@ in
 {
   options.desktopShell = {
     backend = lib.mkOption {
-      type = lib.types.enum [ "waybar" "dms" ];
+      type = lib.types.enum [
+        "waybar"
+        "dms"
+      ];
       default = "waybar";
     };
     package = lib.mkOption {
@@ -71,22 +79,27 @@ in
       "NONE,Print,spawn,${lib.getExe screenshot} copy"
       "SHIFT,Print,spawn,${lib.getExe screenshot} save"
     ]
-    ++ (if dux then [
-      "SUPER,A,spawn,${ipc} launcher toggle"
-      "SUPER,V,spawn,${ipc} clipboard toggle"
-      "SUPER,N,spawn,${ipc} notifications dismiss"
-      "SUPER+SHIFT,N,spawn,${ipc} notifications dismissAllPopups"
-      "SUPER,M,spawn,${ipc} notifications toggle"
-      "SUPER,Escape,spawn,${ipc} powermenu toggle"
-      "SUPER+CTRL,L,spawn,${ipc} lock lock"
-    ] else [
-      "SUPER,A,spawn,${lib.getExe pkgs.wofi} -S drun"
-      "SUPER,N,spawn,${pkgs.dunst}/bin/dunstctl close"
-      "SUPER+SHIFT,N,spawn,${pkgs.dunst}/bin/dunstctl close"
-      "SUPER,M,spawn,${pkgs.dunst}/bin/dunstctl history-pop"
-      "SUPER,V,spawn,${lib.getExe clipboard}"
-      "SUPER,Escape,spawn,${lib.getExe pkgs.wlogout}"
-    ])
+    ++ (
+      if dux then
+        [
+          "SUPER,A,spawn,${ipc} launcher toggle"
+          "SUPER,V,spawn,${ipc} clipboard toggle"
+          "SUPER,N,spawn,${ipc} notifications dismiss"
+          "SUPER+SHIFT,N,spawn,${ipc} notifications dismissAllPopups"
+          "SUPER,M,spawn,${ipc} notifications toggle"
+          "SUPER,Escape,spawn,${ipc} powermenu toggle"
+          "SUPER+CTRL,L,spawn,${ipc} lock lock"
+        ]
+      else
+        [
+          "SUPER,A,spawn,${lib.getExe pkgs.wofi} -S drun"
+          "SUPER,N,spawn,${pkgs.dunst}/bin/dunstctl close"
+          "SUPER+SHIFT,N,spawn,${pkgs.dunst}/bin/dunstctl close"
+          "SUPER,M,spawn,${pkgs.dunst}/bin/dunstctl history-pop"
+          "SUPER,V,spawn,${lib.getExe clipboard}"
+          "SUPER,Escape,spawn,${lib.getExe pkgs.wlogout}"
+        ]
+    )
     ++
       lib.concatMap
         (direction: [
@@ -126,21 +139,25 @@ in
     ];
 
     # Mango repeats held bindings without Hyprland's `e` flag.
-    bindl = if dux then [
-      "NONE,XF86AudioMute,spawn,${ipc} audio mute"
-      "NONE,XF86AudioMicMute,spawn,${ipc} mic mute"
-      "NONE,XF86AudioRaiseVolume,spawn,${ipc} audio increment 5"
-      "NONE,XF86AudioLowerVolume,spawn,${ipc} audio decrement 5"
-      "NONE,XF86MonBrightnessUp,spawn,${ipc} brightness increment 10 \"\""
-      "NONE,XF86MonBrightnessDown,spawn,${ipc} brightness decrement 10 \"\""
-    ] else [
-      "NONE,XF86AudioMute,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume mute-toggle"
-      "NONE,XF86AudioMicMute,spawn,${pkgs.swayosd}/bin/swayosd-client --input-volume mute-toggle"
-      "NONE,XF86AudioRaiseVolume,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume raise --max-volume 150"
-      "NONE,XF86AudioLowerVolume,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume lower --max-volume 150"
-      "NONE,XF86MonBrightnessUp,spawn,${pkgs.swayosd}/bin/swayosd-client --brightness +10"
-      "NONE,XF86MonBrightnessDown,spawn,${pkgs.swayosd}/bin/swayosd-client --brightness -10"
-    ];
+    bindl =
+      if dux then
+        [
+          "NONE,XF86AudioMute,spawn,${ipc} audio mute"
+          "NONE,XF86AudioMicMute,spawn,${ipc} mic mute"
+          "NONE,XF86AudioRaiseVolume,spawn,${ipc} audio increment 5"
+          "NONE,XF86AudioLowerVolume,spawn,${ipc} audio decrement 5"
+          "NONE,XF86MonBrightnessUp,spawn,${ipc} brightness increment 10 \"\""
+          "NONE,XF86MonBrightnessDown,spawn,${ipc} brightness decrement 10 \"\""
+        ]
+      else
+        [
+          "NONE,XF86AudioMute,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume mute-toggle"
+          "NONE,XF86AudioMicMute,spawn,${pkgs.swayosd}/bin/swayosd-client --input-volume mute-toggle"
+          "NONE,XF86AudioRaiseVolume,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume raise --max-volume 150"
+          "NONE,XF86AudioLowerVolume,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume lower --max-volume 150"
+          "NONE,XF86MonBrightnessUp,spawn,${pkgs.swayosd}/bin/swayosd-client --brightness +10"
+          "NONE,XF86MonBrightnessDown,spawn,${pkgs.swayosd}/bin/swayosd-client --brightness -10"
+        ];
     mousebind = [
       "SUPER,btn_left,moveresize,curmove"
       "SUPER,btn_right,moveresize,curresize"
