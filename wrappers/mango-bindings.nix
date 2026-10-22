@@ -34,6 +34,8 @@ let
 in
 {
   settings = {
+    trackpad_natural_scrolling = 1;
+
     bind = [
       "SUPER,Q,killclient"
       "SUPER,D,spawn,${lib.getExe pkgs.rofi} -show drun -replace -i"
