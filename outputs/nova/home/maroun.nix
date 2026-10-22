@@ -17,6 +17,11 @@ in
     shell = pkgs.zsh;
   };
 
+  home-manager.users.maroun.custom.duxshell = {
+    layout = "island";
+    theming = "wallust";
+  };
+
   home-manager.users.maroun.imports = [
     flakeModules.generic.target
     {
