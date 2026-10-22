@@ -62,7 +62,7 @@
     ./brave.nix
     ./discord.nix
     ./xdg-desktop.nix
-    ./theme.nix
+    ./theme
     ./wallust
     ./desktop-tools.nix
     ./steam.nix

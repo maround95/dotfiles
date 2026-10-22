@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cachePath = "${config.home.homeDirectory}/.cache/wallust";
+  cachePath = "${config.xdg.cacheHome}/wallust";
   dux = config.custom.desktop.shells.hyprland == "dms";
   ipc = "${lib.getExe config.programs.dank-material-shell.package} ipc call";
   exec = command: "hl.dsp.exec_cmd(${builtins.toJSON command})";

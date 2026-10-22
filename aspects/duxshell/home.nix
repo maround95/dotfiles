@@ -17,11 +17,16 @@ in
   imports = [
     flakeModules.homeManager.desktop-shell
     inputs.duxshell.homeModules.default
+    ./wallust.nix
   ];
 
   options.custom.duxshell = {
     layout = lib.mkOption {
-      type = lib.types.enum [ "bar" "island" "frame" ];
+      type = lib.types.enum [
+        "bar"
+        "island"
+        "frame"
+      ];
       default = "bar";
     };
     island = {
@@ -30,7 +35,10 @@ in
         default = false;
       };
       interactionMode = lib.mkOption {
-        type = lib.types.enum [ "click" "hybrid" ];
+        type = lib.types.enum [
+          "click"
+          "hybrid"
+        ];
         default = "hybrid";
       };
       satellites = lib.mkOption {
@@ -39,12 +47,18 @@ in
       };
     };
     theming = lib.mkOption {
-      type = lib.types.enum [ "wallust" "static" ];
+      type = lib.types.enum [
+        "wallust"
+        "static"
+      ];
       default = "wallust";
       description = "Shell palette source; Matugen is disabled in both modes.";
     };
     settingsMode = lib.mkOption {
-      type = lib.types.enum [ "declarative" "seeded" ];
+      type = lib.types.enum [
+        "declarative"
+        "seeded"
+      ];
       default = "declarative";
       description = "Manage settings with Nix, or seed a writable file only when absent.";
     };
@@ -76,7 +90,10 @@ in
         ConditionEnvironment = "WAYLAND_DISPLAY";
       };
       Install.WantedBy = lib.mkForce targets;
-      Service.Environment = [ "DMS_DISABLE_MATUGEN=1" "TERMINAL=kitty" ];
+      Service.Environment = [
+        "DMS_DISABLE_MATUGEN=1"
+        "TERMINAL=kitty"
+      ];
     };
 
     home.activation.seedDuxSettings = lib.mkIf (cfg.settingsMode == "seeded") (
