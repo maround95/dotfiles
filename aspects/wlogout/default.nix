@@ -6,7 +6,7 @@
       default = null;
       description = "Command used by the logout menu to end the active desktop session.";
     };
-    config = {
+    config = lib.mkIf (config.custom.desktop.shellTargets.waybar != [ ]) {
       xdg.configFile."wlogout/icons" = {
         source = ./wlogout-icons;
         recursive = true;

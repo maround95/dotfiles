@@ -9,6 +9,7 @@
     }:
     let
       configuration = config.custom.waybar.configuration;
+      targets = config.custom.desktop.shellTargets.waybar;
     in
     {
       options.custom.waybar.configuration = lib.mkOption {
@@ -17,13 +18,20 @@
         description = "Waybar configuration selected by the active desktop integration.";
       };
 
-      config = {
+      config = lib.mkIf (targets != [ ]) {
         programs.waybar = {
           enable = true;
           systemd = {
             enable = true;
-            targets = [ config.wayland.systemd.target ];
+            inherit targets;
           };
+        };
+
+        # Home Manager also enables Waybar through tray.target by default,
+        # which would start it in Dux sessions too.
+        systemd.user.services.waybar = {
+          Unit.PartOf = lib.mkForce targets;
+          Install.WantedBy = lib.mkForce targets;
         };
 
         xdg.configFile."waybar" = lib.mkIf (configuration != null) {

@@ -1,14 +1,17 @@
 { ... }:
 {
-  flake.modules.homeManager.awww = { pkgs, ... }: {
+  flake.modules.homeManager.awww = { config, lib, pkgs, ... }:
+  let
+    targets = config.custom.desktop.shellTargets.waybar;
+  in lib.mkIf (targets != [ ]) {
     home.packages = [ pkgs.awww ];
 
     systemd.user.services.awww-daemon = {
       Unit = {
         Description = "awww wallpaper daemon";
-        After = [ "graphical-session.target" ];
-        BindsTo = [ "graphical-session.target" ];
-        PartOf = [ "graphical-session.target" ];
+        After = targets;
+        PartOf = targets;
+        ConditionEnvironment = "WAYLAND_DISPLAY";
       };
 
       Service = {
@@ -17,7 +20,7 @@
         Restart = "on-failure";
       };
 
-      Install.WantedBy = [ "graphical-session.target" ];
+      Install.WantedBy = targets;
     };
   };
 }
