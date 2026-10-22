@@ -44,8 +44,6 @@
       };
     in
     {
-      home.packages = [ pkgs.nix-zsh-completions ];
-
       programs.zsh = {
         enable = true;
         dotDir = "${config.xdg.configHome}/zsh";

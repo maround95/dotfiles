@@ -38,5 +38,7 @@
   environment.systemPackages = with pkgs; [
     libimobiledevice
     ifuse
+    mangohud
+    nh
   ];
 }

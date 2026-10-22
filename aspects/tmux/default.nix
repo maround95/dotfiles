@@ -61,6 +61,10 @@
         seshPackage
       ];
 
+      programs.zsh.shellAliases.n = ''
+        sh -c 'f="''${XDG_RUNTIME_DIR:-''${TMPDIR:-/tmp}}/tmux-misc-counter-$(id -u)"; n=$(($(cat "$f" 2>/dev/null || echo 0)+1)); printf "%s\n" "$n" > "$f"; exec tmux new-session -s "misc-$n"'
+      '';
+
       programs.zsh.initContent = lib.mkAfter ''
         ${zshSeshPick}
       '';

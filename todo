@@ -14,10 +14,13 @@ ripgrep
 ideavimrc
 no watch on darwin
 ssh-agent
+nix-registry
+nh?
 
 tmux: set-clipboard on
 
 mvim: Pin unnamed buffer
+mvim: surround
 mvim: yazi recent/cwd memory
 mvim: treesitter select
 mvim: nix indentation, nix ' pairs - vim sleuth??
@@ -31,6 +34,9 @@ mvim: filename in lualine relative to root
 mvim: pin buffers
 mvim: Use new Undotree, wait for 0.12
 mvim: dap session indicator
+mvim: diffview-plus vs codediff.nvim
+hypr-monitors shortcut
+tmux float resize or resize in general
 
 darwin: iterm2 vs ghostty
 darwin: investigate why nix is slower on darwin

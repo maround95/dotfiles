@@ -23,7 +23,7 @@
         XDG_CONFIG_HOME = "$HOME/.config";
         XDG_DATA_HOME = "$HOME/.local/share";
         XDG_BIN_HOME = "$HOME/.local/bin";
-        EDITOR = "nvim";
+        EDITOR = "mvim";
         TERM = "kitty";
       };
 
