@@ -1,4 +1,16 @@
 { config, inputs, ... }:
+let
+  flakeConfig = config;
+  mkMango = { pkgs, backend }:
+    flakeConfig.flake.wrappers.mangowc.wrap {
+      inherit pkgs;
+      imports = [ ./mango-bindings.nix ];
+      desktopShell = {
+        inherit backend;
+        package = if backend == "dms" then inputs.duxshell.lib.mkDmsShell pkgs else null;
+      };
+    };
+in
 {
   imports = [ inputs.nix-wrapper-modules.flakeModules.wrappers ];
 
@@ -29,32 +41,49 @@
     };
 
   flake.modules.nixos.mango =
-    { pkgs, ... }:
+    { config, flakeModules, lib, pkgs, ... }:
     let
-      mango = config.flake.wrappers.mangowc.wrap ({ ... }: {
-        inherit pkgs;
-        imports = [ ./mango-bindings.nix ];
-      });
+      mango = mkMango { inherit pkgs; backend = config.custom.desktop.shells.mango; };
     in
     {
-      environment.systemPackages = [ mango ];
-      custom.desktop.sessions.mango = {
-        name = "mango";
-        cmd = "${mango}/bin/mango";
+      imports = [ flakeModules.nixos.desktop-shell ];
+      options.custom.desktop.mango.package = lib.mkOption {
+        type = lib.types.package;
+        readOnly = true;
+        description = "Mango wrapper used by the system login session.";
+      };
+      config = {
+        custom.desktop.mango.package = mango;
+        environment.systemPackages = [ mango ];
+        custom.desktop.sessions.mango = {
+          name = "mango";
+          cmd = "${mango}/bin/mango";
+        };
       };
     };
 
   flake.modules.homeManager.mango-apps =
-    { pkgs, ... }:
+    { config, flakeModules, lib, osConfig ? null, pkgs, ... }:
     let
-      mango = config.flake.wrappers.mangowc.wrap ({ ... }: {
-        inherit pkgs;
-        imports = [ ./mango-bindings.nix ];
-      });
+      systemMango = if osConfig == null then null else osConfig.custom.desktop.mango.package or null;
+      mango = if systemMango != null then systemMango else
+        mkMango { inherit pkgs; backend = config.custom.desktop.shells.mango; };
     in
     {
+      imports = [ flakeModules.homeManager.desktop-shell ];
+      assertions = [{
+        assertion = systemMango == null ||
+          config.custom.desktop.shells.mango == osConfig.custom.desktop.shells.mango;
+        message = "Home Manager's Mango shell provider must match the system Mango wrapper.";
+      }];
       home.packages = [ mango ];
       custom.desktop.sessionTargets.mango = "mango-session.target";
+      systemd.user.targets.mango-session.Unit = {
+        Description = "Mango compositor session";
+        BindsTo = [ "graphical-session.target" ];
+        Wants = [ "graphical-session-pre.target" ];
+        After = [ "graphical-session-pre.target" ];
+      };
     };
 
   perSystem =
