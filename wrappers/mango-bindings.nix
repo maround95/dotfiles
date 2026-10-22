@@ -80,12 +80,12 @@ in
       "SUPER,Escape,spawn,${ipc} powermenu toggle"
       "SUPER+CTRL,L,spawn,${ipc} lock lock"
     ] else [
-      "SUPER,D,spawn,${lib.getExe pkgs.rofi} -show drun -replace -i"
       "SUPER,A,spawn,${lib.getExe pkgs.wofi} -S drun"
       "SUPER,N,spawn,${pkgs.dunst}/bin/dunstctl close"
       "SUPER+SHIFT,N,spawn,${pkgs.dunst}/bin/dunstctl close"
       "SUPER,M,spawn,${pkgs.dunst}/bin/dunstctl history-pop"
       "SUPER,V,spawn,${lib.getExe clipboard}"
+      "SUPER,Escape,spawn,${lib.getExe pkgs.wlogout}"
     ])
     ++
       lib.concatMap

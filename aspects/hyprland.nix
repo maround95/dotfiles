@@ -56,7 +56,6 @@
         gsettings-desktop-schemas
         material-icons
         corefonts
-        wofi
         wf-recorder
         wl-clipboard
         wl-gammactl
@@ -217,13 +216,8 @@
           require(${builtins.toJSON monitorsConfPath})
 
           hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
-          hl.bind("SUPER + A", hl.dsp.exec_cmd("wofi -S drun"))
           hl.bind("SUPER + F", hl.dsp.exec_cmd("firefox"))
           hl.bind("SUPER + Q", hl.dsp.window.close())
-
-          hl.bind("SUPER + N", hl.dsp.exec_cmd("dunstctl close"))
-          hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd("dunstctl close-all"))
-          hl.bind("SUPER + M", hl.dsp.exec_cmd("dunstctl history-pop"))
 
           hl.bind("SUPER + S", hl.dsp.workspace.toggle_special())
           hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
