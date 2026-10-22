@@ -22,7 +22,6 @@ in
     flakeModules.homeManager.platform-darwin
     flakeModules.homeManager.profile-shell-maroun
     flakeModules.homeManager.profile-desktop-darwin
-    flakeModules.homeManager.misc
     flakeModules.homeManager.misc-tools
     flakeModules.homeManager.sops
   ]

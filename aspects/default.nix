@@ -67,7 +67,6 @@
     ./ollama.nix
     ./sshd.nix
     ./desktop-default-session.nix
-    ./misc.nix
     ./home-manager.nix
   ];
 }

@@ -31,7 +31,6 @@ in
     flakeModules.homeManager.platform-linux
     flakeModules.homeManager.profile-shell-maroun
     flakeModules.homeManager.profile-desktop-hyprland
-    flakeModules.homeManager.misc
     flakeModules.homeManager.sops
   ]
   ++ flakeLib.core.secretsModulesFor {

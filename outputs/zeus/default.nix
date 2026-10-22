@@ -19,7 +19,6 @@
       config.flake.modules.nixos.profile-common
       config.flake.modules.nixos.profile-development-docker
       config.flake.modules.nixos.profile-desktop-hyprland
-      config.flake.modules.nixos.misc
       config.flake.modules.nixos.homeManager
 
       # Zeus-specific extras from the old host config.

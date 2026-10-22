@@ -44,7 +44,7 @@
     ];
   };
 
-  flake.modules.homeManager.misc-tools = { pkgs, ... }: {
+  flake.modules.homeManager.misc-tools = { lib, pkgs, ... }: {
     home.packages = with pkgs; [
       android-tools
       aria2
@@ -63,11 +63,10 @@
       rsync
       tldr
       tmux
-      traceroute
       unzip
       wget
       yt-dlp
       zip
-    ];
+    ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.traceroute ];
   };
 }
