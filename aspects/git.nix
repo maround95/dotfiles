@@ -33,5 +33,8 @@
     // lib.optionalAttrs (config.custom.identity.email != null) {
       userEmail = config.custom.identity.email;
     };
+
+    config.programs.zsh.shellAliases.fix-worktree-fetch =
+      ''git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"'';
   };
 }
