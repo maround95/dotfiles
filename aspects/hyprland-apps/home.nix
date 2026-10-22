@@ -6,27 +6,27 @@
 }:
 let
   cachePath = "${config.home.homeDirectory}/.cache/wallust";
+  openProjectScript = pkgs.writeShellApplication {
+    name = "select-project";
+    runtimeInputs = with pkgs; [
+      zoxide
+      rofi
+      kitty
+    ];
+    text = ''
+      dir=$(zoxide query --list | rofi -dmenu -i -matching fuzzy) || exit 0
+      if [[ -n "$dir" ]]; then
+        kitty --title="Project: $dir" --directory="$dir"
+      fi
+    '';
+  };
 in
 {
-  imports = [
-    ({ lib, ... }: {
-      wayland.windowManager.hyprland.settings.bind = lib.mkBefore [
-        "$mod, D, exec, rofi -show drun -replace -i"
-      ];
-    })
-    ({ lib, ... }: {
-      wayland.windowManager.hyprland.settings.bind = lib.mkAfter [
-        "$mod, V, exec, cliphist list | rofi -dmenu | cliphist decode | wl-copy"
-        "$mod, E, exec, nautilus"
-        "$mod, P, exec, grimblast copy area"
-        "$mod SHIFT, P, exec, grimblast save area"
-        ", Print, exec, grimblast copy area"
-        "SHIFT, Print, exec, grimblast save area"
-      ];
-    })
+  home.packages = [
+    (pkgs.grimblast.override { hyprland = config.wayland.windowManager.hyprland.package; })
   ];
 
-  custom.desktop.logoutCommand = "hyprctl dispatch exit";
+  custom.desktop.logoutCommand = "hyprctl dispatch 'hl.dsp.exit()'";
   custom.waybar.configuration = ../waybar/config/hyprland.jsonc;
 
   xdg.portal = {
@@ -45,51 +45,44 @@ in
     ];
   };
 
-  wayland.windowManager.hyprland.settings = {
-    bindl = [
-      ", XF86AudioMute, exec, swayosd-client --output-volume mute-toggle"
-      ", XF86AudioMicMute, exec, swayosd-client --input-volume mute-toggle"
-    ];
-
-    bindel = [
-      ", XF86AudioRaiseVolume, exec, swayosd-client --output-volume raise --max-volume 150"
-      ", XF86AudioLowerVolume, exec, swayosd-client --output-volume lower --max-volume 150"
-      ", XF86MonBrightnessUp, exec, swayosd-client --brightness +10"
-      ", XF86MonBrightnessDown, exec, swayosd-client --brightness -10"
-    ];
-  };
-
   custom.wallust.settings.templates.hyprland = {
-    template = "hyprland.conf";
-    target = "${cachePath}/hyprland.conf";
+    template = "hyprland.lua";
+    target = "${cachePath}/hyprland.lua";
   };
 
-  xdg.configFile."wallust/templates/hyprland.conf".text = ''
-    $background = rgb({{background | strip}})
-    $foreground = rgb({{foreground | strip}})
-    $color0 = rgb({{color0 | strip}})
-    $color1 = rgb({{color1 | strip}})
-    $color2 = rgb({{color2 | strip}})
-    $color3 = rgb({{color3 | strip}})
-    $color4 = rgb({{color4 | strip}})
-    $color5 = rgb({{color5 | strip}})
-    $color6 = rgb({{color6 | strip}})
-    $color7 = rgb({{color7 | strip}})
-    $color8 = rgb({{color8 | strip}})
-    $color9 = rgb({{color9 | strip}})
-    $color10 = rgb({{color10 | strip}})
-    $color11 = rgb({{color11 | strip}})
-    $color12 = rgb({{color12 | strip}})
-    $color13 = rgb({{color13 | strip}})
-    $color14 = rgb({{color14 | strip}})
-    $color15 = rgb({{color15 | strip}})
-
-    general {
-      col.inactive_border = $color11
-    }
+  xdg.configFile."wallust/templates/hyprland.lua".text = ''
+    hl.config({
+      general = {
+        col = { inactive_border = "rgb({{color11 | strip}})" },
+      },
+    })
   '';
 
+  home.activation.ensureHyprlandWallustColors =
+    lib.hm.dag.entryAfter [ "ensureWallustColorscheme" ]
+      ''
+        if [ ! -f "${cachePath}/hyprland.lua" ]; then
+          run ${lib.getExe config.custom.wallust.package} cs ${lib.escapeShellArg config.custom.theme.colorscheme}
+        fi
+      '';
+
   wayland.windowManager.hyprland.extraConfig = ''
-    source=${cachePath}/hyprland.conf
+    require(${builtins.toJSON "${cachePath}/hyprland.lua"})
+
+    hl.bind("SUPER + D", hl.dsp.exec_cmd("rofi -show drun -replace -i"))
+    hl.bind("SUPER + CTRL + P", hl.dsp.exec_cmd("${lib.getExe openProjectScript}"))
+    hl.bind("SUPER + V", hl.dsp.exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy"))
+    hl.bind("SUPER + E", hl.dsp.exec_cmd("nautilus"))
+    hl.bind("SUPER + P", hl.dsp.exec_cmd("grimblast copy area"))
+    hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("grimblast save area"))
+    hl.bind("Print", hl.dsp.exec_cmd("grimblast copy area"))
+    hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grimblast save area"))
+
+    hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true })
+    hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"), { locked = true })
+    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume raise --max-volume 150"), { locked = true, repeating = true })
+    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume lower --max-volume 150"), { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness +10"), { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness -10"), { locked = true, repeating = true })
   '';
 }

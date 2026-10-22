@@ -5,7 +5,6 @@
       cliphist
       file-roller
       grim
-      grimblast
       imv
       nautilus
       pavucontrol
