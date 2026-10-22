@@ -27,6 +27,7 @@ in
   ];
 
   custom.desktop.logoutCommand = "hyprctl dispatch 'hl.dsp.exit()'";
+  custom.desktop.sessionTargets.hyprland = "hyprland-session.target";
   custom.waybar.configuration = ../waybar/config/hyprland.jsonc;
 
   xdg.portal = {

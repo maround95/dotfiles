@@ -1,6 +1,7 @@
 { flakeModules, ... }:
 {
   imports = [
+    flakeModules.nixos.desktop-shell
     flakeModules.nixos.wayland
     flakeModules.nixos.hyprland
     flakeModules.nixos.greetd

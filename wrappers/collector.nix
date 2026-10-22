@@ -54,6 +54,7 @@
     in
     {
       home.packages = [ mango ];
+      custom.desktop.sessionTargets.mango = "mango-session.target";
     };
 
   perSystem =

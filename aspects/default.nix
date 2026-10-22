@@ -40,6 +40,7 @@
     ./podman.nix
     ./docker.nix
     ./wayland.nix
+    ./desktop-shell
     ./hyprland.nix
     ./hyprland-apps.nix
     ./plasma.nix
