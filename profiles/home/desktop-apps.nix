@@ -2,6 +2,7 @@
 {
   imports = [
     flakeModules.homeManager.desktop-shell
+    flakeModules.homeManager.duxshell
     flakeModules.homeManager.dunst
     flakeModules.homeManager.awww
     flakeModules.homeManager.swayosd

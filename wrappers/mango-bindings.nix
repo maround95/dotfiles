@@ -131,8 +131,8 @@ in
       "NONE,XF86AudioMicMute,spawn,${ipc} mic mute"
       "NONE,XF86AudioRaiseVolume,spawn,${ipc} audio increment 5"
       "NONE,XF86AudioLowerVolume,spawn,${ipc} audio decrement 5"
-      "NONE,XF86MonBrightnessUp,spawn,${ipc} brightness increment 10"
-      "NONE,XF86MonBrightnessDown,spawn,${ipc} brightness decrement 10"
+      "NONE,XF86MonBrightnessUp,spawn,${ipc} brightness increment 10 \"\""
+      "NONE,XF86MonBrightnessDown,spawn,${ipc} brightness decrement 10 \"\""
     ] else [
       "NONE,XF86AudioMute,spawn,${pkgs.swayosd}/bin/swayosd-client --output-volume mute-toggle"
       "NONE,XF86AudioMicMute,spawn,${pkgs.swayosd}/bin/swayosd-client --input-volume mute-toggle"

@@ -41,6 +41,7 @@
     ./docker.nix
     ./wayland.nix
     ./desktop-shell
+    ./duxshell
     ./hyprland.nix
     ./hyprland-apps.nix
     ./plasma.nix
