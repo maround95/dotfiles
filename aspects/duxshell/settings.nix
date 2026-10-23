@@ -36,6 +36,7 @@
             islandOuterGap = 4;
             islandInteractionMode = cfg.island.interactionMode;
             islandSatellitesEnabled = cfg.island.satellites;
+            islandSystemOsd = false;
           }
         else
           { }

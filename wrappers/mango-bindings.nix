@@ -62,6 +62,10 @@ in
     };
   };
 
+  config.sourcedFiles = [
+    "~/.config/mango/monitors-local.conf"
+  ];
+
   config.settings = {
     trackpad_natural_scrolling = 1;
 

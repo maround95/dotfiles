@@ -6,6 +6,8 @@ let
   system = nova.config;
   home = system.home-manager.users.maroun;
   mango = system.custom.desktop.mango.package;
+  duxPackage = flake.packages.x86_64-linux.dux-shell;
+  small = flake.lib.core.mkPkgs "x86_64-linux" "unstable-small";
   variant = module: (nova.extendModules { modules = [ module ]; }).config;
   allDms = variant (
     { lib, ... }: {
@@ -75,6 +77,16 @@ let
       ];
     }).config;
   checks = {
+    packageProvenance =
+      duxPackage.drvPath == small.dux-shell.drvPath
+      && home.programs.dank-material-shell.package.drvPath == duxPackage.drvPath
+      && allDmsHome.programs.dank-material-shell.package.drvPath == duxPackage.drvPath
+      && standalone.programs.dank-material-shell.package.drvPath == duxPackage.drvPath
+      && home.programs.dank-material-shell.quickshell.package.drvPath == small.quickshell.drvPath
+      &&
+        matching "SUPER,A,.*" mango.desktopBindings.bind == [
+          "SUPER,A,spawn,${lib.getExe duxPackage} ipc call launcher toggle"
+        ];
     novaProviders =
       system.custom.desktop.shells == {
         mango = "dms";
@@ -167,7 +179,8 @@ let
     unaffectedHost =
       !(flake.nixosConfigurations.ares.config.home-manager.users.maroun.systemd.user.services ? dms);
     nonDesktopIsolation =
-      !(wsl.programs ? dank-material-shell)
+      !(flake.packages.aarch64-darwin ? dux-shell)
+      && !(wsl.programs ? dank-material-shell)
       && failures wsl == [ ]
       && !(
         flake.darwinConfigurations.lyra.config.home-manager.users.mdeeb.programs ? dank-material-shell

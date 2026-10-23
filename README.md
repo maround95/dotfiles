@@ -36,11 +36,19 @@ agree. Standalone Home Manager can set the same options directly. To use Dux in
 Hyprland too, change only `custom.desktop.shells.hyprland` to `"dms"`.
 
 `waybar` selects the existing bar, launcher, Dunst, SwayOSD, wallpaper daemon and
-clipboard watchers. `dms` selects Dux Shell 2.0, pinned through the `duxshell`
-input. Services start only for their assigned compositor sessions; both sets of
+clipboard watchers. `dms` selects the canonical `packages.<system>.dux-shell`
+export, always sourced from the locked `unstable-small` channel, independent of
+each host's main channel. Quickshell comes from the same package set. The
+`duxshell` input supplies only matching 2.0 module and plugin sources.
+Services start only for their assigned compositor sessions; both sets of
 packages can remain installed when the sessions use different providers.
 This assumes one graphical session per user at a time, not concurrent isolated
 sessions sharing the same user service manager.
+
+Build the selected Dux package independently with `nix build .#dux-shell`.
+Update its package channel with `nix flake update unstable-small`; host main
+channels do not change. The aspect asserts that Home Manager uses this canonical
+package, and Mango's bindings reference the same export.
 
 ```nix
 home-manager.users.maroun.custom.duxshell = {

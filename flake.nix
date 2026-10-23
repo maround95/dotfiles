@@ -13,7 +13,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     duxshell = {
-      url = "github:duxlabs-dev/dux-shell/bf9a51c448073ebc318d2d68df00cf2c988c1d89";
+      url = "github:duxlabs-dev/dux-shell/v2.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     fenix.url = "github:nix-community/fenix";

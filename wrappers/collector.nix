@@ -8,7 +8,11 @@ let
       imports = [ ./mango-bindings.nix ];
       desktopShell = {
         inherit backend;
-        package = if backend == "dms" then inputs.duxshell.lib.mkDmsShell pkgs else null;
+        package =
+          if backend == "dms" then
+            inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dux-shell
+          else
+            null;
       };
     };
 in

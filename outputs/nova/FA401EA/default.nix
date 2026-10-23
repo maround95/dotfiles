@@ -8,7 +8,7 @@
   imports = with inputs.hardware.nixosModules; [
     common-cpu-amd
     common-cpu-amd-pstate
-    common-cpu-amd-zenpower
+    # common-cpu-amd-zenpower
 
     common-gpu-amd
 
