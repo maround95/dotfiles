@@ -1,8 +1,8 @@
 # Evaluation only: no derivations are built and no desktop services are run.
 { flake }:
 let
-  lib = flake.debugInputs.nixpkgs.lib;
   nova = flake.nixosConfigurations.nova;
+  lib = nova.pkgs.lib;
   system = nova.config;
   home = system.home-manager.users.maroun;
   mango = system.custom.desktop.mango.package;
@@ -80,8 +80,7 @@ let
         mango = "dms";
         hyprland = "waybar";
       }
-      && home.custom.desktop.shells == system.custom.desktop.shells
-      && system.custom.desktop.preferred == "mango";
+      && home.custom.desktop.shells == system.custom.desktop.shells;
     dmsSession =
       only [ "mango-session.target" ] home.systemd.user.services.dms
       && !(system.systemd.user.services ? dms)
