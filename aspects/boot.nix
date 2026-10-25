@@ -8,24 +8,7 @@
       loaderConfigFile = loaderSettingsFormat.generate "loader.conf" config.custom.system.boot.systemd-boot.settings;
     in
     {
-      options.custom.system.boot.systemd-boot.settings = lib.mkOption {
-        type = lib.types.submodule {
-          freeformType = loaderSettingsFormat.type;
-        };
-        default = {
-          timeout = config.boot.loader.timeout;
-          console-mode = config.boot.loader.systemd-boot.consoleMode;
-          editor = config.boot.loader.systemd-boot.editor;
-          default = "nixos-*";
-        };
-        apply = value: lib.recursiveUpdate {
-          timeout = config.boot.loader.timeout;
-          console-mode = config.boot.loader.systemd-boot.consoleMode;
-          editor = config.boot.loader.systemd-boot.editor;
-          default = "nixos-*";
-        } value;
-        description = "Configuration for systemd-boot loader.conf.";
-      };
+      imports = [ ./boot/systemd-boot-settings.nix ];
 
       config = {
         boot.loader = {
@@ -47,7 +30,10 @@
   };
 
   flake.modules.nixos.boot-secureboot = { inputs, lib, pkgs, config, ... }: {
-    imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
+    imports = [
+      ./boot/systemd-boot-settings.nix
+      inputs.lanzaboote.nixosModules.lanzaboote
+    ];
 
     boot.loader.systemd-boot.enable = lib.mkForce false;
     boot.lanzaboote.enable = true;
