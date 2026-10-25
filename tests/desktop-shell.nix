@@ -43,7 +43,14 @@ let
     "cliphist-text-watcher"
     "cliphist-image-watcher"
   ];
-  templates = h: h.xdg.configFile."wallust/wallust.toml".source.drvAttrs.value.templates;
+  templates = h: h.custom.wallust.settings.templates;
+  wallustOverrideHome =
+    (variant {
+      home-manager.users.maroun.custom.wallust.settings = {
+        alpha = 75;
+        templates.kitty.target = "/tmp/kitty-wallust-override.conf";
+      };
+    }).home-manager.users.maroun;
   layout =
     mode:
     import ../aspects/duxshell/settings.nix {
@@ -140,6 +147,30 @@ let
       && (templates home).duxshell.target != home.programs.dank-material-shell.settings.customThemeFile
       && home.systemd.user.paths.duxshell-wallust.Install.WantedBy == [ "mango-session.target" ]
       && home.programs.dank-material-shell.plugins.wallpaperWatcherDaemon.enable;
+    wallustOverrides =
+      wallustOverrideHome.custom.wallust.settings == home.custom.wallust.settings // {
+        alpha = 75;
+        templates = (templates home) // {
+          kitty = (templates home).kitty // { target = "/tmp/kitty-wallust-override.conf"; };
+        };
+      }
+      && lib.all (name: builtins.hasAttr name (templates wallustOverrideHome)) [
+        "kitty"
+        "neopywal"
+        "zellij"
+        "palette"
+        "rofi"
+        "waybar"
+        "dunst"
+        "wlogout"
+        "duxshell"
+      ]
+      && wallustOverrideHome.custom.wallust.settings.backend == "wal"
+      && wallustOverrideHome.custom.wallust.settings.threshold == 1
+      && wallustOverrideHome.custom.wallust.settings.palette == "dark"
+      && wallustOverrideHome.custom.wallust.settings.check_contrast
+      && wallustOverrideHome.custom.wallust.settings
+      == wallustOverrideHome.xdg.configFile."wallust/wallust.toml".source.drvAttrs.value;
     matugenDisabled =
       !home.programs.dank-material-shell.enableDynamicTheming
       && builtins.elem "DMS_DISABLE_MATUGEN=1" home.systemd.user.services.dms.Service.Environment;

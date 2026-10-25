@@ -36,62 +36,62 @@ in
     settings = lib.mkOption {
       type = (pkgs.formats.toml { }).type;
       default = { };
-      description = "Extra wallust.toml settings.";
+      description = "Effective wallust.toml settings.";
     };
   };
 
   config = {
     home.packages = [ cfg.package ];
 
+    custom.wallust.settings = {
+      backend = lib.mkDefault "wal";
+      alpha = lib.mkDefault 90;
+      threshold = lib.mkDefault 1;
+      palette = lib.mkDefault "dark";
+      check_contrast = lib.mkDefault true;
+
+      templates = {
+        kitty = {
+          template = lib.mkDefault "kitty.conf";
+          target = lib.mkDefault "${config.home.homeDirectory}/.config/kitty/colors.conf";
+        };
+
+        neopywal = {
+          template = lib.mkDefault "colors.vim";
+          target = lib.mkDefault "${config.home.homeDirectory}/.cache/wal/colors-wal.vim";
+        };
+
+        zellij = {
+          template = lib.mkDefault "zellij.kdl";
+          target = lib.mkDefault "${config.home.homeDirectory}/.config/zellij/themes/wallust.kdl";
+        };
+        palette = {
+          template = lib.mkDefault "palette.json";
+          target = lib.mkDefault "${cachePath}/palette.json";
+        };
+      }
+      // lib.optionalAttrs waybar {
+        rofi = {
+          template = lib.mkDefault "rofi.rasi";
+          target = lib.mkDefault "${cachePath}/rofi.rasi";
+        };
+        waybar = {
+          template = lib.mkDefault "waybar_colors.css";
+          target = lib.mkDefault "${config.xdg.configHome}/waybar/waybar_colors.css";
+        };
+        dunst = {
+          template = lib.mkDefault "dunstrc";
+          target = lib.mkDefault "${config.xdg.configHome}/dunst/dunstrc";
+        };
+        wlogout = {
+          template = lib.mkDefault "wlogout.css";
+          target = lib.mkDefault "${cachePath}/wlogout.css";
+        };
+      };
+    };
+
     xdg.configFile = {
-      "wallust/wallust.toml".source = (pkgs.formats.toml { }).generate "wallust.toml" (
-        lib.recursiveUpdate {
-          backend = "wal";
-          alpha = 90;
-          threshold = 1;
-          palette = "dark";
-          check_contrast = true;
-
-          templates = {
-            kitty = {
-              template = "kitty.conf";
-              target = "${config.home.homeDirectory}/.config/kitty/colors.conf";
-            };
-
-            neopywal = {
-              template = "colors.vim";
-              target = "${config.home.homeDirectory}/.cache/wal/colors-wal.vim";
-            };
-
-            zellij = {
-              template = "zellij.kdl";
-              target = "${config.home.homeDirectory}/.config/zellij/themes/wallust.kdl";
-            };
-            palette = {
-              template = "palette.json";
-              target = "${cachePath}/palette.json";
-            };
-          }
-          // lib.optionalAttrs waybar {
-            rofi = {
-              template = "rofi.rasi";
-              target = "${cachePath}/rofi.rasi";
-            };
-            waybar = {
-              template = "waybar_colors.css";
-              target = "${config.xdg.configHome}/waybar/waybar_colors.css";
-            };
-            dunst = {
-              template = "dunstrc";
-              target = "${config.xdg.configHome}/dunst/dunstrc";
-            };
-            wlogout = {
-              template = "wlogout.css";
-              target = "${cachePath}/wlogout.css";
-            };
-          };
-        } cfg.settings
-      );
+      "wallust/wallust.toml".source = (pkgs.formats.toml { }).generate "wallust.toml" cfg.settings;
 
       "wallust/templates/palette.json".text = builtins.toJSON {
         special = lib.genAttrs [ "background" "foreground" "cursor" ] (name: "{{${name}}}");
