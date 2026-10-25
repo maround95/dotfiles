@@ -1,8 +1,8 @@
 { lib, ... }:
 {
-  perSystem = { pkgs, pkgsFor, ... }: {
+  perSystem = { pkgs, channels, ... }: {
     packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-      dux-shell = (pkgsFor "unstable-small").dux-shell;
+      dux-shell = channels.unstable-small.dux-shell;
     };
   };
 
@@ -35,7 +35,7 @@
       inputs,
       lib,
       pkgs,
-      pkgsFor,
+      channels,
       ...
     }:
     let
@@ -113,7 +113,7 @@
         programs.dank-material-shell = {
           enable = true;
           inherit package;
-          quickshell.package = (pkgsFor "unstable-small").quickshell;
+          quickshell.package = channels.unstable-small.quickshell;
           systemd = {
             enable = true;
             target = builtins.head targets;

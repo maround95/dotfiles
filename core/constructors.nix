@@ -15,23 +15,21 @@
     }:
     withSystem system (
       {
-        pkgsByChannel,
-        pkgsFor,
+        channels,
         ...
       }:
       let
         flakeLib = config.flake.lib;
         flakeModules = config.flake.modules;
-        pkgs = pkgsFor mainChannel;
+        pkgs = channels.${mainChannel};
         targetFacts = flakeLib.core.mkTargetFacts (target // { inherit system; });
       in
       {
         inherit
           flakeLib
           flakeModules
-          pkgsByChannel
+          channels
           pkgs
-          pkgsFor
           targetFacts
           ;
 
@@ -40,7 +38,7 @@
             inputs
             flakeModules
             flakeLib
-            pkgsFor
+            channels
             ;
         };
 

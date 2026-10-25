@@ -1,9 +1,9 @@
 { ... }:
 {
-  flake.modules.nixos.ollama = { pkgsFor, ... }: {
+  flake.modules.nixos.ollama = { channels, ... }: {
     services.ollama = {
       enable = true;
-      package = (pkgsFor "unstable-small").ollama-cuda;
+      package = channels.unstable-small.ollama-cuda;
     };
   };
 }

@@ -7,7 +7,7 @@ let
   home = system.home-manager.users.maroun;
   mango = system.custom.desktop.mango.package;
   duxPackage = flake.packages.x86_64-linux.dux-shell;
-  small = flake.lib.core.mkPkgs "x86_64-linux" "unstable-small";
+  small = flake.allSystems.x86_64-linux._module.args.channels.unstable-small;
   variant = module: (nova.extendModules { modules = [ module ]; }).config;
   allDms = variant (
     { lib, ... }: {

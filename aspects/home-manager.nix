@@ -2,8 +2,8 @@
 let
   flakeConfig = config;
 
-  extraSpecialArgsFor = pkgsFor: {
-    inherit inputs pkgsFor;
+  extraSpecialArgsFor = channels: {
+    inherit inputs channels;
     flakeModules = flakeConfig.flake.modules;
     flakeLib = flakeConfig.flake.lib;
   };
@@ -30,7 +30,7 @@ let
 
 in
 {
-  flake.modules.nixos.homeManager = { pkgsFor, ... }: {
+  flake.modules.nixos.homeManager = { channels, ... }: {
     imports = [
       inputs.home-manager.nixosModules.home-manager
       embeddedUserHomes
@@ -39,11 +39,11 @@ in
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      extraSpecialArgs = extraSpecialArgsFor pkgsFor;
+      extraSpecialArgs = extraSpecialArgsFor channels;
     };
   };
 
-  flake.modules.darwin.homeManager = { pkgsFor, ... }: {
+  flake.modules.darwin.homeManager = { channels, ... }: {
     imports = [
       inputs.home-manager.darwinModules.home-manager
       embeddedUserHomes
@@ -52,7 +52,7 @@ in
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      extraSpecialArgs = extraSpecialArgsFor pkgsFor;
+      extraSpecialArgs = extraSpecialArgsFor channels;
     };
   };
 }
