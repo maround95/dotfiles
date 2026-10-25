@@ -152,13 +152,14 @@ The public flake can consume an optional `secrets` input without knowing the
 private repo's internal file layout. If the input is present, constructors and
 embedded Home Manager subfiles import layered module lists from a small public
 export contract. Missing paths return `[]`, so behavior is unchanged when the
-input or a layer is absent.
+input or a layer is absent. Every present layer must be a list; `null` and
+singleton modules are rejected rather than coerced.
 
 The lookup shape is:
 
 ```nix
 inputs.secrets.modules.secrets.<family>.<system>.common
-inputs.secrets.modules.secrets.<family>.<system>.outputs.<outputName>
+inputs.secrets.modules.secrets.<family>.<system>.outputs.<outputName>.modules
 inputs.secrets.modules.secrets.home.<system>.outputs.<outputName>.users.<user>
 ```
 
@@ -166,7 +167,7 @@ Where:
 
 - `family` is `nixos`, `home`, or `darwin`
 - `system` is a Nix system string such as `x86_64-linux`
-- `outputName` is the main flake output name, such as `ares` or `ares-vm`
+- `outputName` is the main flake output name, such as `ares` or `ares-vm`, not the hostname
 - `user` is the Home Manager user key, only for Home Manager graphs
 
 Modules are imported from general to specific:
@@ -182,13 +183,13 @@ Examples:
 modules.secrets.nixos.x86_64-linux.common = [ ./nixos/common.nix ];
 
 # Applies only to nixosConfigurations.ares.
-modules.secrets.nixos.x86_64-linux.outputs.ares = [ ./nixos/ares.nix ];
+modules.secrets.nixos.x86_64-linux.outputs.ares.modules = [ ./nixos/ares.nix ];
 
 # Applies to all x86_64-linux Home Manager graphs.
 modules.secrets.home.x86_64-linux.common = [ ./home/common.nix ];
 
 # Applies to all HM users under nixosConfigurations.ares.
-modules.secrets.home.x86_64-linux.outputs.ares = [ ./home/ares.nix ];
+modules.secrets.home.x86_64-linux.outputs.ares.modules = [ ./home/ares.nix ];
 
 # Applies only to home-manager.users.maroun under nixosConfigurations.ares.
 modules.secrets.home.x86_64-linux.outputs.ares.users.maroun = [ ./home/ares-maroun.nix ];

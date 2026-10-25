@@ -30,7 +30,7 @@ in
   ++ flakeLib.core.secretsModulesFor {
     family = "home";
     inherit system;
-    outputName = "ares";
+    outputName = "nova";
     user = "root";
   };
 }

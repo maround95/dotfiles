@@ -1,31 +1,11 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 let
-  getAttrPathOr = path: default: set:
-    let
-      go = remaining: current:
-        if remaining == [ ] then
-          current
-        else
-          let
-            key = builtins.head remaining;
-          in
-          if builtins.isAttrs current && builtins.hasAttr key current then
-            go (builtins.tail remaining) current.${key}
-          else
-            default;
-    in
-    go path set;
-
-  asModuleList = value:
-    if value == null then [ ]
-    else if builtins.isList value then value
-    else [ value ];
-
   getModules = path:
-    if inputs ? secrets then
-      asModuleList (getAttrPathOr path null inputs.secrets)
-    else
-      [ ];
+    let
+      value = lib.attrByPath path [ ] (inputs.secrets or { });
+    in
+    if builtins.isList value then value
+    else throw "Secrets layer ${lib.concatStringsSep "." path} must be a list";
 in
 {
   flake.lib.core.secretsModulesFor =
@@ -38,10 +18,10 @@ in
       basePath = [ "modules" "secrets" family system ];
       common = getModules (basePath ++ [ "common" ]);
       output =
-        if outputName == null || family == "home" then
+        if outputName == null then
           [ ]
         else
-          getModules (basePath ++ [ "outputs" outputName ]);
+          getModules (basePath ++ [ "outputs" outputName "modules" ]);
       homeUser =
         if family != "home" || outputName == null || user == null then
           [ ]
