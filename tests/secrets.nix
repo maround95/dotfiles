@@ -71,11 +71,11 @@ let
   variant = synthetic.lib.core.mkNixosOutput {
     name = "variant";
     system = "x86_64-linux";
+    homes.root = { home.stateVersion = "24.11"; };
     modules = [
       synthetic.modules.nixos.homeManager
       {
         networking.hostName = "nova";
-        home-manager.users.root.home.stateVersion = "24.11";
       }
     ];
   };

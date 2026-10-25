@@ -7,6 +7,10 @@
   flake.nixosConfigurations.nova = config.flake.lib.core.mkNixosOutput {
     name = "nova";
     system = "x86_64-linux";
+    homes = {
+      maroun = ./home/maroun.nix;
+      root = ./home/root.nix;
+    };
     modules = [
       config.flake.modules.nixos.desktop-default-session
       config.flake.modules.nixos.profile-common
@@ -30,8 +34,6 @@
 
       ./FA401EA
       ./local.nix
-      ./home/maroun.nix
-      ./home/root.nix
     ];
   };
 }

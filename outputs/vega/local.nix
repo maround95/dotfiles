@@ -1,5 +1,15 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 {
+  users.users = {
+    maroun = {
+      isNormalUser = true;
+      name = "maroun";
+      initialPassword = "password";
+      group = "users";
+      shell = pkgs.zsh;
+    };
+    root.shell = pkgs.zsh;
+  };
 
   networking.hostName = "vega";
   system.stateVersion = "24.11";

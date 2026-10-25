@@ -5,29 +5,38 @@ let
     inherit inputs channels;
     flakeModules = config.flake.modules;
   };
+  embeddedHomes = name: system: homes: lib.optional (homes != { }) {
+    home-manager.users = lib.mapAttrs (user: module: {
+      imports = [ module ] ++ secretsModulesFor {
+        family = "home";
+        inherit system user;
+        outputName = name;
+      };
+    }) homes;
+  };
 in
 {
   flake.lib.core = {
-    mkNixosOutput = { name, system, mainChannel ? "unstable", modules ? [ ] }:
+    mkNixosOutput = { name, system, mainChannel ? "unstable", modules ? [ ], homes ? { } }:
       withSystem system ({ channels, ... }:
         inputs.nixpkgs.lib.nixosSystem {
           inherit system;
           pkgs = channels.${mainChannel};
-          specialArgs = specialArgs channels // { outputName = name; };
-          modules = modules ++ secretsModulesFor {
+          specialArgs = specialArgs channels;
+          modules = modules ++ embeddedHomes name system homes ++ secretsModulesFor {
             family = "nixos";
             inherit system;
             outputName = name;
           };
         });
 
-    mkDarwinOutput = { name, system, mainChannel ? "unstable", modules ? [ ] }:
+    mkDarwinOutput = { name, system, mainChannel ? "unstable", modules ? [ ], homes ? { } }:
       withSystem system ({ channels, ... }:
         inputs.darwin.lib.darwinSystem {
           inherit system;
-          specialArgs = specialArgs channels // { outputName = name; };
+          specialArgs = specialArgs channels;
           modules = [ { nixpkgs.pkgs = channels.${mainChannel}; } ]
-            ++ modules ++ secretsModulesFor {
+            ++ modules ++ embeddedHomes name system homes ++ secretsModulesFor {
               family = "darwin";
               inherit system;
               outputName = name;

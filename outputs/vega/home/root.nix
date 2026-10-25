@@ -1,8 +1,5 @@
-{ flakeModules, pkgs, ... }:
+{ flakeModules, ... }:
 {
-  users.users.root.shell = pkgs.zsh;
-  home-manager.users.root = {
-    imports = [ flakeModules.homeManager.profile-shell-root ];
-    home.stateVersion = "24.11";
-  };
+  imports = [ flakeModules.homeManager.profile-shell-root ];
+  home.stateVersion = "24.11";
 }

@@ -7,6 +7,10 @@
   flake.nixosConfigurations.vega = config.flake.lib.core.mkNixosOutput {
     name = "vega";
     system = "x86_64-linux";
+    homes = {
+      maroun = ./home/maroun.nix;
+      root = ./home/root.nix;
+    };
     modules = [
       config.flake.modules.nixos.desktop-default-session
       config.flake.modules.nixos.profile-common
@@ -28,8 +32,6 @@
       ./disko_config.nix
 
       ./local.nix
-      ./home/maroun.nix
-      ./home/root.nix
     ];
   };
 }

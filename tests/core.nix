@@ -60,6 +60,21 @@ let
     system = "aarch64-darwin";
     modules = [ { networking.hostName = "core-host-darwin"; } ];
   };
+  mergedHome = (flake.lib.core.mkNixosOutput {
+    name = "merged-home";
+    system = "x86_64-linux";
+    homes.check = {
+      home.stateVersion = "24.11";
+      home.sessionVariables.DECLARED_HOME = "yes";
+    };
+    modules = [
+      flake.modules.nixos.homeManager
+      {
+        users.users.check.home = "/srv/check";
+        home-manager.users.check.home.sessionVariables.SYSTEM_CONTRIBUTION = "yes";
+      }
+    ];
+  }).config.home-manager.users.check.home;
   checks = {
     standaloneHomes = {
       root = (flake.lib.core.mkHomeOutput {
@@ -88,14 +103,11 @@ let
         modules = [ flake.modules.homeManager.profile-base { home.homeDirectory = "/srv/native"; } ];
       }).config.home.homeDirectory == "/srv/native";
     };
-    embeddedHomeOverride =
-      (namedLinux.extendModules { modules = [
-        flake.modules.nixos.homeManager
-        {
-          users.users.check.home = "/srv/check";
-          home-manager.users.check.home.stateVersion = "24.11";
-        }
-      ]; }).config.home-manager.users.check.home.homeDirectory == "/srv/check";
+    embeddedHomeMerging = mergedHome.homeDirectory == "/srv/check"
+      && mergedHome.username == "check"
+      && mergedHome.stateVersion == "24.11"
+      && mergedHome.sessionVariables.DECLARED_HOME == "yes"
+      && mergedHome.sessionVariables.SYSTEM_CONTRIBUTION == "yes";
     inherit concreteLinux;
     concreteDarwin = {
       accounts = builtins.attrNames lyra.config.home-manager.users == [ "mdeeb" ]

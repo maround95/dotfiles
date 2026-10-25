@@ -24,10 +24,9 @@ and need not be exported as `flakeModules`.
 Profiles and output-home files use direct path imports and one `flakeModules`
 argument for the native registry. Existing aspect definitions can instead close
 over the outer registry where natural. Modules also receive `inputs` and
-`channels`, but no `flakeLib` argument. System modules receive the constructor's
-`outputName` for embedded HM routing; HM routing captures it from the enclosing
-output rather than forwarding it to HM. Normal native arguments such as `pkgs`,
-`lib`, and `config` remain available.
+`channels`, but no `flakeLib` or `outputName` argument. Secrets routing uses the
+output name and explicit user keys at construction time. Normal native arguments
+such as `pkgs`, `lib`, and `config` remain available.
 
 ## Channels and constructors
 
@@ -53,17 +52,36 @@ Systems own `networking.hostName` and `users.users`; HM owns `home.username`
 and `home.homeDirectory`. Use `pkgs.stdenv.hostPlatform` for platform facts.
 There is no separate target/persona model or custom helper library.
 
-`aspects/home-manager.nix` owns embedded HM infrastructure: shared inputs and
-channels, output identity, and per-user secrets via `home-manager.sharedModules`.
-The HM user attribute key selects the secrets user layer. System accounts own
-home directories; one shared fallback supplies standard homes when needed,
-without overriding explicitly configured nonstandard homes. Output-local home
-files contain only accounts, explicit profiles, state versions, and overrides.
+NixOS and Darwin constructors accept an optional static `homes` map (default
+`{ }`). The caller still explicitly imports the `homeManager` integration:
 
-Import-time user routing uses Nix's native submodule `_prefix` (the HM attribute
-key), since the config-time `name` argument cannot safely select imports. This
-does not infer identity from file paths. Direct path imports preserve native
-module deduplication without currying or manual module keys.
+```nix
+homes = {
+  maroun = ./home/maroun.nix;
+  root = ./home/root.nix;
+};
+modules = [
+  config.flake.modules.nixos.homeManager
+  ./local.nix
+];
+```
+
+Each map value is an HM module containing explicit profiles, state versions, and
+user overrides. System account declarations stay in system modules such as
+`outputs/nova/local.nix`. The constructor attaches common/output/user secrets
+while both the output name and user key are statically known, without reading
+evaluation metadata or passing output identity through module arguments.
+
+The map contributes `home-manager.users.<user>.imports` through normal native
+module merging. Other system modules can still contribute to those same users;
+it does not replace their configuration. An empty map adds no HM configuration,
+so outputs without HM need no integration import. Embedded users needing private
+layers must be declared in `homes`, not solely in another system module.
+
+`aspects/home-manager.nix` owns upstream HM integration, shared `inputs`,
+`channels`, and `flakeModules`, and the centralized system account-home fallback.
+Explicit nonstandard account homes remain authoritative. Direct path imports
+preserve native module deduplication without currying or manual module keys.
 
 Hardware and disks remain host-local, for example
 `outputs/ares/disko_config.nix`, `outputs/ares/l5p-16ach6h/`, and

@@ -7,6 +7,10 @@
   flake.nixosConfigurations.ares = config.flake.lib.core.mkNixosOutput {
     name = "ares";
     system = "x86_64-linux";
+    homes = {
+      maroun = ./home/maroun.nix;
+      root = ./home/root.nix;
+    };
     modules = [
       config.flake.modules.nixos.desktop-default-session
       config.flake.modules.nixos.profile-common
@@ -27,8 +31,6 @@
 
       ./l5p-16ach6h
       ./local.nix
-      ./home/maroun.nix
-      ./home/root.nix
     ];
   };
 }
