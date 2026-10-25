@@ -69,6 +69,14 @@ in
   config.settings = {
     trackpad_natural_scrolling = 1;
 
+    # Three-finger swipes leave two-finger scrolling untouched.
+    gesturebind = [
+      "NONE,left,3,viewtoright"
+      "NONE,right,3,viewtoleft"
+      "NONE,up,3,spawn,${if dux then "${ipc} launcher toggle" else "${lib.getExe pkgs.wofi} -S drun"}"
+      "NONE,down,3,toggle_special_tag"
+    ];
+
     bind = [
       "SUPER,Q,killclient"
       "SUPER,Return,spawn,${lib.getExe pkgs.kitty}"
