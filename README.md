@@ -209,6 +209,11 @@ Kitty, Rofi, Waybar, Hyprland, Neovim, Zellij, and Dunst as applicable. Initial
 palette generation uses `custom.theme.colorscheme`; application aspects still
 own their settings and consume those generated files.
 
+`custom.wallust.settings` is the complete effective TOML configuration, including
+shared and provider-specific templates. Defaults are defined per field and merge
+through normal module priorities. File generation serializes that value directly;
+there is no hidden second merge of defaults during generation.
+
 `Super+A` launches applications, `Super+Q` closes the active window once, and
 `Super+D` is unbound in both compositors. Nix owns compositor configuration: do
 not run `dms setup` against the generated Mango wrapper. Dux does not change the
@@ -235,16 +240,28 @@ Desktop/session consumers likewise import their session contract. It collects
 `custom.desktop.displayManager.defaultSession` and `defaultSessionCmd`;
 greetd consumes the latter.
 
+## Shared boot settings
+
+Regular systemd-boot and Lanzaboote integrations both import
+`aspects/boot/systemd-boot-settings.nix`. It declares
+`custom.system.boot.systemd-boot.settings` with per-field defaults for timeout,
+console mode, editor, and default entry. The shared module alone enables neither
+bootloader. Native module merging handles individual overrides and whole-setting
+`mkForce` replacements; there is no `apply` hook repairing removed defaults.
+The regular integration generates `loader.conf` from these settings, while the
+secure-boot integration passes the same effective value to Lanzaboote.
+
 ## Evaluation-only tests
 
 No builds, activations, or real private repo are needed:
 
 ```sh
-for suite in core channels extensions desktop-shell aspects; do
+for suite in core channels extensions desktop-shell aspects boot-settings; do
   nix eval --impure --json --no-write-lock-file --expr "import ./tests/$suite.nix { flake = builtins.getFlake (toString ./.); }"
 done
 ```
 
 These cover native accounts/platforms/assertions, channel selection/laziness,
-synthetic native public/private extension merging, desktop provider behavior, and
-standalone aspect composition with shared contracts.
+synthetic native public/private extension merging, desktop provider behavior,
+standalone aspect composition with shared contracts, and shared boot defaults
+and overrides.
