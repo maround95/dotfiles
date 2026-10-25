@@ -43,8 +43,11 @@ Pure downstream implementations remain path-backed where useful, especially
 shared option declarations that must deduplicate across repeated imports. For
 example, Wallust composition captures its dependencies outside `home.nix`, while
 the implementation and its option declarations remain in that imported file.
-Each desktop aspect's `default.nix` registers its own path-backed `home.nix`;
-Dux's repeated HM implementation likewise lives in `aspects/duxshell/home.nix`.
+Simple aspects keep nested family definitions in one file. Waybar retains a
+path-backed `home.nix` for its shared option declarations; Dux's repeated HM
+implementation likewise lives in `aspects/duxshell/home.nix`. Nova composes the
+full Hyprland profile plus `mango-apps`, rather than importing two full profiles
+that would repeat the common app collection.
 
 Concrete composition nodes are `flake.modules.nixos.{ares,nova,vega,zeus}` and
 `flake.modules.darwin.lyra`. Host-specific HM nodes use `<host>-<user>` names:

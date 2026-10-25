@@ -43,9 +43,9 @@
     ./hyprland-apps.nix
     ./plasma.nix
     ./sway.nix
-    ./dunst
-    ./awww
-    ./swayosd
+    ./dunst.nix
+    ./awww.nix
+    ./swayosd.nix
     ./rofi
     ./waybar
     ./wlogout
@@ -54,14 +54,14 @@
     ./flatpak.nix
     ./kdeconnect.nix
     ./playerctld.nix
-    ./kitty
+    ./kitty.nix
     ./firefox
-    ./brave
-    ./discord
-    ./xdg-desktop
+    ./brave.nix
+    ./discord.nix
+    ./xdg-desktop.nix
     ./theme
     ./wallust
-    ./desktop-tools
+    ./desktop-tools.nix
     ./steam.nix
     ./ollama.nix
     ./sshd.nix

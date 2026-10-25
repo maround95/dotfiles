@@ -7,7 +7,7 @@ in
     imports = [
       home.profile-shell-maroun
       home.profile-desktop-hyprland
-      home.profile-desktop-mango
+      home.mango-apps
       home.sops
     ];
     home.stateVersion = "26.11";
