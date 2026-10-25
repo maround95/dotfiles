@@ -21,10 +21,13 @@ aspect's `default.nix`; single-file aspects stay single files.
 not flake-parts infrastructure. Local flake-parts modules are imported directly
 and need not be exported as `flakeModules`.
 
-Registrations close over the outer flake registry. Downstream modules receive
-`inputs`, `channels`, and the constructor's `outputName`, not a forwarded registry
-or flake library. Normal native arguments such as `pkgs`, `lib`, and `config`
-remain available.
+Profiles and output-home files use direct path imports and one `flakeModules`
+argument for the native registry. Existing aspect definitions can instead close
+over the outer registry where natural. Modules also receive `inputs` and
+`channels`, but no `flakeLib` argument. System modules receive the constructor's
+`outputName` for embedded HM routing; HM routing captures it from the enclosing
+output rather than forwarding it to HM. Normal native arguments such as `pkgs`,
+`lib`, and `config` remain available.
 
 ## Channels and constructors
 
@@ -59,8 +62,8 @@ files contain only accounts, explicit profiles, state versions, and overrides.
 
 Import-time user routing uses Nix's native submodule `_prefix` (the HM attribute
 key), since the config-time `name` argument cannot safely select imports. This
-does not infer identity from file paths. Curried profiles retain explicit module
-keys so shared imports still deduplicate.
+does not infer identity from file paths. Direct path imports preserve native
+module deduplication without currying or manual module keys.
 
 Hardware and disks remain host-local, for example
 `outputs/ares/disko_config.nix`, `outputs/ares/l5p-16ach6h/`, and

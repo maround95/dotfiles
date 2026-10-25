@@ -1,7 +1,5 @@
-flakeModules:
-{ pkgs, ... }:
+{ flakeModules, pkgs, ... }:
 {
-  key = toString ./common.nix;
   imports = [
     flakeModules.nixos.primary-user
 

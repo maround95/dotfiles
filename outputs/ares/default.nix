@@ -27,8 +27,8 @@
 
       ./l5p-16ach6h
       ./local.nix
-      (import ./home/maroun.nix config.flake.modules)
-      (import ./home/root.nix config.flake.modules)
+      ./home/maroun.nix
+      ./home/root.nix
     ];
   };
 }

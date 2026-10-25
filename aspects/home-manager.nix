@@ -1,6 +1,7 @@
 { inputs, config, ... }:
 let
   secretsModulesFor = config.flake.lib.core.secretsModulesFor;
+  flakeModules = config.flake.modules;
   embedded = { config, lib, pkgs, channels, outputName, ... }: {
     # Keep the system account authoritative, including nonstandard homes.
     users.users = lib.mapAttrs (user: _: {
@@ -14,7 +15,7 @@ let
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      extraSpecialArgs = { inherit inputs channels outputName; };
+      extraSpecialArgs = { inherit inputs channels flakeModules; };
       sharedModules = [
         # `name` is a config-time _module.args value, so cannot select imports.
         # The native submodule prefix carries the HM attribute key at import time.

@@ -1,6 +1,7 @@
-{ flakeModules, inputs }:
 {
   config,
+  flakeModules,
+  inputs,
   lib,
   pkgs,
   ...

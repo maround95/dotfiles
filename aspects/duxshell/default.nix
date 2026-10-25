@@ -50,7 +50,7 @@ in
       imports = [
         flakeModules.homeManager.desktop-shell
         inputs.duxshell.homeModules.default
-        (import ./wallust.nix { inherit flakeModules inputs; })
+        ./wallust.nix
       ];
 
       options.custom.duxshell = {

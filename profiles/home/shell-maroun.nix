@@ -1,7 +1,5 @@
-flakeModules:
-{ pkgs, ... }:
+{ flakeModules, pkgs, ... }:
 {
-  key = toString ./shell-maroun.nix;
   imports = [
     flakeModules.homeManager.profile-base
     flakeModules.homeManager.git

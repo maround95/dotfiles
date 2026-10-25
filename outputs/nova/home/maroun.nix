@@ -1,5 +1,4 @@
-modules:
-{ pkgs, ... }:
+{ flakeModules, pkgs, ... }:
 {
   users.users.maroun = {
     isNormalUser = true;
@@ -11,10 +10,10 @@ modules:
 
   home-manager.users.maroun = {
     imports = [
-      modules.homeManager.profile-shell-maroun
-      modules.homeManager.profile-desktop-hyprland
-      modules.homeManager.profile-desktop-mango
-      modules.homeManager.sops
+      flakeModules.homeManager.profile-shell-maroun
+      flakeModules.homeManager.profile-desktop-hyprland
+      flakeModules.homeManager.profile-desktop-mango
+      flakeModules.homeManager.sops
     ];
     home.stateVersion = "26.11";
     custom.duxshell = {

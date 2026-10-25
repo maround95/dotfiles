@@ -1,7 +1,10 @@
 { inputs, lib, config, withSystem, ... }:
 let
   secretsModulesFor = config.flake.lib.core.secretsModulesFor;
-  specialArgs = channels: outputName: { inherit inputs channels outputName; };
+  specialArgs = channels: {
+    inherit inputs channels;
+    flakeModules = config.flake.modules;
+  };
 in
 {
   flake.lib.core = {
@@ -10,7 +13,7 @@ in
         inputs.nixpkgs.lib.nixosSystem {
           inherit system;
           pkgs = channels.${mainChannel};
-          specialArgs = specialArgs channels name;
+          specialArgs = specialArgs channels // { outputName = name; };
           modules = modules ++ secretsModulesFor {
             family = "nixos";
             inherit system;
@@ -22,7 +25,7 @@ in
       withSystem system ({ channels, ... }:
         inputs.darwin.lib.darwinSystem {
           inherit system;
-          specialArgs = specialArgs channels name;
+          specialArgs = specialArgs channels // { outputName = name; };
           modules = [ { nixpkgs.pkgs = channels.${mainChannel}; } ]
             ++ modules ++ secretsModulesFor {
               family = "darwin";
@@ -39,7 +42,7 @@ in
         let pkgs = channels.${mainChannel};
         in inputs.home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          extraSpecialArgs = specialArgs channels name;
+          extraSpecialArgs = specialArgs channels;
           modules = [ {
             home.username = lib.mkDefault user;
             home.homeDirectory = lib.mkDefault (

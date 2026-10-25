@@ -1,5 +1,4 @@
-modules:
-{ pkgs, ... }:
+{ flakeModules, pkgs, ... }:
 {
   users.users.maroun = {
     isNormalUser = true;
@@ -11,8 +10,8 @@ modules:
 
   home-manager.users.maroun = {
     imports = [
-      modules.homeManager.profile-shell-maroun
-      modules.homeManager.profile-desktop-hyprland
+      flakeModules.homeManager.profile-shell-maroun
+      flakeModules.homeManager.profile-desktop-hyprland
     ];
     home.stateVersion = "24.11";
   };

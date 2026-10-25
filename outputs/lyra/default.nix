@@ -12,7 +12,7 @@
       config.flake.modules.darwin.sops
 
       ./local.nix
-      (import ./home/mdeeb.nix config.flake.modules)
+      ./home/mdeeb.nix
     ];
   };
 }
