@@ -44,13 +44,7 @@
     };
     workmux.url = "github:raine/workmux/16c9ecb5da576d68d93946a430dd471b7405a60d";
 
-    # Optional private/secrets flake.
-    # If present, core will import layered modules from:
-    #   inputs.secrets.modules.secrets.<family>.<system>.common
-    #   inputs.secrets.modules.secrets.<family>.<system>.outputs.<outputName>.modules
-    #   inputs.secrets.modules.secrets.home.<system>.outputs.<outputName>.users.<user>
-    # Present layers must be lists; missing layers are []. Output identity, not hostname.
-
+    # Optional native flake-parts contributions; older stubs are a no-op.
     secrets = {
       url = "github:maround95/secrets-stub";
     };
@@ -81,6 +75,7 @@
         ./profiles
         ./outputs
         ./wrappers
+        (inputs.secrets.flakeModules.default or { })
       ];
     };
 }

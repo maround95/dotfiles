@@ -7,7 +7,7 @@ The architecture is `outputs -> profiles -> aspects`:
 - `profiles/` explicitly composes reusable aspects; system profiles do not
   automatically select Home Manager profiles.
 - `aspects/` owns reusable capabilities and integrations.
-- `core/` owns the native module registry, channels, secrets loading, and three
+- `core/` owns the native module registry, channels, and three
   thin output constructors.
 
 Directories are not auto-discovered. Companion files live alongside their
@@ -24,9 +24,15 @@ and need not be exported as `flakeModules`.
 Profiles and output-home files use direct path imports and one `flakeModules`
 argument for the native registry. Existing aspect definitions can instead close
 over the outer registry where natural. Modules also receive `inputs` and
-`channels`, but no `flakeLib` or `outputName` argument. Secrets routing uses the
-output name and explicit user keys at construction time. Normal native arguments
+`channels`, but no `flakeLib` or `outputName` argument. Normal native arguments
 such as `pkgs`, `lib`, and `config` remain available.
+
+Concrete composition nodes are `flake.modules.nixos.{ares,nova,vega,zeus}` and
+`flake.modules.darwin.lyra`. Host-specific HM nodes use `<host>-<user>` names:
+`ares-maroun`, `ares-root`, `nova-maroun`, `nova-root`, `vega-maroun`, `vega-root`,
+`zeus-maroun`, `zeus-root`, and `lyra-mdeeb` under `flake.modules.homeManager`.
+Public and private definitions of the same node are combined by the native
+deferred-module registry into an imports list.
 
 ## Channels and constructors
 
@@ -40,9 +46,19 @@ the same source. `mainChannel` selects packages only; it does not switch the
 NixOS module source away from `unstable`.
 
 `flake.lib.core` exposes `mkNixosOutput`, `mkDarwinOutput`, and `mkHomeOutput`.
-Each takes `name`, `system`, optional `mainChannel` (default `"unstable"`), and
-explicit `modules`. They select packages with `withSystem`, attach secrets and
-arguments, then call the upstream constructor. There is no universal dispatcher.
+Each takes `system`, optional `mainChannel` (default `"unstable"`), and explicit
+`modules`. They select packages with `withSystem`, attach the three shared
+arguments, then call the upstream constructor. They know nothing about private
+configuration; there is no output-name/homes routing API or universal dispatcher.
+
+Concrete outputs evaluate their named node, for example:
+
+```nix
+flake.nixosConfigurations.nova = config.flake.lib.core.mkNixosOutput {
+  system = "x86_64-linux";
+  modules = [ config.flake.modules.nixos.nova ];
+};
+```
 
 `mkHomeOutput` additionally takes `user` and optional `homeDirectory`. It sets
 native HM account defaults: `/root`, `/Users/<user>` on Darwin, or `/home/<user>`
@@ -51,36 +67,32 @@ WSL is simply the explicit `profile-wsl` HM profile importing `wslu`.
 
 ## Identity and embedded Home Manager
 
-The output `name` is a routing identity, not the hostname or account name.
+Output attribute names and module node names do not set host/account identity.
 Systems own `networking.hostName` and `users.users`; HM owns `home.username`
 and `home.homeDirectory`. Use `pkgs.stdenv.hostPlatform` for platform facts.
 There is no separate target/persona model or custom helper library.
 
-NixOS and Darwin constructors accept an optional static `homes` map (default
-`{ }`). The caller still explicitly imports the `homeManager` integration:
+Each named host module explicitly imports the `homeManager` integration and
+attaches named user modules. For example, `outputs/nova/nixos.nix` contains:
 
 ```nix
-homes = {
-  maroun = ./home/maroun.nix;
-  root = ./home/root.nix;
-};
-modules = [
-  config.flake.modules.nixos.homeManager
+imports = [
+  flakeModules.nixos.homeManager
+  # Explicit public profiles and host-local files...
   ./local.nix
 ];
+home-manager.users = {
+  maroun.imports = [ flakeModules.homeManager.nova-maroun ];
+  root.imports = [ flakeModules.homeManager.nova-root ];
+};
 ```
 
-Each map value is an HM module containing explicit profiles, state versions, and
-user overrides. System account declarations stay in system modules such as
-`outputs/nova/local.nix`. The constructor attaches common/output/user secrets
-while both the output name and user key are statically known, without reading
-evaluation metadata or passing output identity through module arguments.
-
-The map contributes `home-manager.users.<user>.imports` through normal native
-module merging. Other system modules can still contribute to those same users;
-it does not replace their configuration. An empty map adds no HM configuration,
-so outputs without HM need no integration import. Embedded users needing private
-layers must be declared in `homes`, not solely in another system module.
+The user nodes register existing HM-only files such as
+`outputs/nova/home/root.nix`, containing explicit profiles, state versions, and
+overrides. System account declarations stay in `outputs/nova/local.nix`.
+Other system modules can still contribute to those same HM users through normal
+native module merging. Outputs without HM simply omit the integration and user
+composition. No user key or output identity is rediscovered during evaluation.
 
 `aspects/home-manager.nix` owns upstream HM integration, shared `inputs`,
 `channels`, and `flakeModules`, and the centralized system account-home fallback.
@@ -93,32 +105,43 @@ Hardware and disks remain host-local, for example
 
 ## Optional secrets
 
-The optional secrets input exports lists at:
+The optional secrets input contributes an outer flake-parts module, explicitly
+imported alongside this repository's architecture modules:
 
 ```nix
-modules.secrets.<family>.<system>.common
-modules.secrets.<family>.<system>.outputs.<outputName>.modules
-modules.secrets.home.<system>.outputs.<outputName>.users.<user>
+(inputs.secrets.flakeModules.default or { })
 ```
 
-Families are `nixos`, `darwin`, and `home`. Imports layer common -> output ->
-HM user. Missing layers yield `[]`; present layers must be lists, not `null`
-or singleton modules. Normal Nix module merging applies (use `mkDefault`,
-`mkForce`, etc. for priorities). Routing uses constructor identity, never
-`networking.hostName` or inferred paths.
+An absent export, including the currently locked older remote stub, is a safe
+no-op. A private flake exports native contributions, for example:
 
 ```nix
-modules.secrets.home.x86_64-linux.common = [ ./home/common.nix ];
-modules.secrets.home.x86_64-linux.outputs.nova.modules = [ ./home/nova.nix ];
-modules.secrets.home.x86_64-linux.outputs.nova.users.root = [ ./home/nova-root.nix ];
+flakeModules.default = {
+  flake.modules = {
+    nixos.profile-common = ./nixos/common.nix;
+    nixos.nova = ./nixos/nova.nix;
+    homeManager.profile-base = ./home/common.nix;
+    homeManager.nova-root = ./home/nova-root.nix;
+  };
+};
 ```
 
-Secrets modules use the same native module context: `pkgs`, `channels`, `inputs`,
-and native host/account options. Only the available stub and cloned template
-were audited, not the actual private repo. Private consumers must migrate any
-old target/custom-lib/custom-home options or package helper arguments to these
-native contracts before use. The template is maintained separately; it is not
-a new flake input or gitlink.
+Shared private behavior extends meaningful public profiles, rather than a
+family/system lookup hierarchy. Platform-specific behavior belongs in explicit
+native modules using native platform facts. Normal module priorities and merging
+apply; there is no automatic specificity order. Do not import a node into itself
+or read evaluated outputs to construct imports.
+
+**Inheritance changes:** importing a named host or user node inherits both its
+public and private contributions, even from an output with a different label.
+There is no constructor-name routing boundary. Extend a shared profile for shared
+behavior, or a specific host/user node for behavior owned by that composition.
+
+Private downstream modules receive `pkgs`, `inputs`, `channels`, `flakeModules`,
+and native host/account options just like public modules. The actual private repo
+was unavailable; consumers must migrate the old `modules.secrets` exports to
+`flakeModules.default` contributions. The separately maintained template is not
+a new input or gitlink, and no remote input or lock update is required here.
 
 ## Desktop shell providers
 
@@ -217,11 +240,11 @@ greetd consumes the latter.
 No builds, activations, or real private repo are needed:
 
 ```sh
-for suite in core channels secrets desktop-shell aspects; do
+for suite in core channels extensions desktop-shell aspects; do
   nix eval --impure --json --no-write-lock-file --expr "import ./tests/$suite.nix { flake = builtins.getFlake (toString ./.); }"
 done
 ```
 
 These cover native accounts/platforms/assertions, channel selection/laziness,
-synthetic secrets layering and embedded routing, desktop provider behavior, and
+synthetic native public/private extension merging, desktop provider behavior, and
 standalone aspect composition with shared contracts.

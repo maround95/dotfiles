@@ -3,18 +3,17 @@
 { flake }:
 let
   modules = flake.modules.nixos;
-  evaluate = name: selected:
+  evaluate = selected:
     (flake.lib.core.mkNixosOutput {
-      inherit name;
       system = "x86_64-linux";
       modules = selected;
     }).config;
-  plasma = evaluate "aspect-plasma" [ modules.plasma ];
-  sudo = evaluate "aspect-sudo" [
+  plasma = evaluate [ modules.plasma ];
+  sudo = evaluate [
     modules.sudo
     { custom.primaryUser = "check"; }
   ];
-  combined = evaluate "aspect-combined" [
+  combined = evaluate [
     modules.sudo
     modules.docker
     { custom.primaryUser = "check"; }

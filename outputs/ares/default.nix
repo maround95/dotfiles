@@ -1,35 +1,12 @@
+{ config, ... }:
 {
-  inputs,
-  config,
-  ...
-}:
-{
+  flake.modules = {
+    nixos.ares = ./nixos.nix;
+    homeManager.ares-maroun = ./home/maroun.nix;
+    homeManager.ares-root = ./home/root.nix;
+  };
   flake.nixosConfigurations.ares = config.flake.lib.core.mkNixosOutput {
-    name = "ares";
     system = "x86_64-linux";
-    homes = {
-      maroun = ./home/maroun.nix;
-      root = ./home/root.nix;
-    };
-    modules = [
-      config.flake.modules.nixos.profile-common
-      config.flake.modules.nixos.profile-laptop
-      config.flake.modules.nixos.profile-development
-      config.flake.modules.nixos.profile-desktop-hyprland
-      config.flake.modules.nixos.homeManager
-
-      # Ares-specific extras from the old host config.
-      config.flake.modules.nixos.steam
-      config.flake.modules.nixos.ollama
-      config.flake.modules.nixos.sshd
-      config.flake.modules.nixos.plasma
-      config.flake.modules.nixos.sway
-
-      inputs.disko.nixosModules.disko
-      ./disko_config.nix
-
-      ./l5p-16ach6h
-      ./local.nix
-    ];
+    modules = [ config.flake.modules.nixos.ares ];
   };
 }

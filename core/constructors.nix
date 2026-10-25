@@ -1,50 +1,31 @@
 { inputs, lib, config, withSystem, ... }:
 let
-  secretsModulesFor = config.flake.lib.core.secretsModulesFor;
   specialArgs = channels: {
     inherit inputs channels;
     flakeModules = config.flake.modules;
   };
-  embeddedHomes = name: system: homes: lib.optional (homes != { }) {
-    home-manager.users = lib.mapAttrs (user: module: {
-      imports = [ module ] ++ secretsModulesFor {
-        family = "home";
-        inherit system user;
-        outputName = name;
-      };
-    }) homes;
-  };
 in
 {
   flake.lib.core = {
-    mkNixosOutput = { name, system, mainChannel ? "unstable", modules ? [ ], homes ? { } }:
+    mkNixosOutput = { system, mainChannel ? "unstable", modules ? [ ] }:
       withSystem system ({ channels, ... }:
         inputs.nixpkgs.lib.nixosSystem {
-          inherit system;
+          inherit system modules;
           pkgs = channels.${mainChannel};
           specialArgs = specialArgs channels;
-          modules = modules ++ embeddedHomes name system homes ++ secretsModulesFor {
-            family = "nixos";
-            inherit system;
-            outputName = name;
-          };
         });
 
-    mkDarwinOutput = { name, system, mainChannel ? "unstable", modules ? [ ], homes ? { } }:
+    mkDarwinOutput = { system, mainChannel ? "unstable", modules ? [ ] }:
       withSystem system ({ channels, ... }:
         inputs.darwin.lib.darwinSystem {
           inherit system;
           specialArgs = specialArgs channels;
           modules = [ { nixpkgs.pkgs = channels.${mainChannel}; } ]
-            ++ modules ++ embeddedHomes name system homes ++ secretsModulesFor {
-              family = "darwin";
-              inherit system;
-              outputName = name;
-            };
+            ++ modules;
         });
 
     mkHomeOutput =
-      { name, system, user, mainChannel ? "unstable", modules ? [ ]
+      { system, user, mainChannel ? "unstable", modules ? [ ]
       , homeDirectory ? null
       }:
       withSystem system ({ channels, ... }:
@@ -60,11 +41,7 @@ in
               else if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}"
               else "/home/${user}"
             );
-          } ] ++ modules ++ secretsModulesFor {
-            family = "home";
-            inherit system user;
-            outputName = name;
-          };
+          } ] ++ modules;
         });
   };
 }

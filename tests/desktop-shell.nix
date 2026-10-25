@@ -53,7 +53,6 @@ let
     };
   standalone =
     (flake.lib.core.mkHomeOutput {
-      name = "check-mango";
       system = "x86_64-linux";
       user = "check";
       modules = [
@@ -64,7 +63,6 @@ let
     }).config;
   wsl =
     (flake.lib.core.mkHomeOutput {
-      name = "check-wsl";
       system = "x86_64-linux";
       user = "check";
       modules = [

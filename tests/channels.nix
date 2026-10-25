@@ -19,7 +19,6 @@ let
       config.flake = flake;
       withSystem = _: f: f args;
     }).flake.lib.core.mkNixosOutput ({
-      name = "channel-test";
       inherit system;
       modules = [ ({ channels, lib, ... }: {
         options.channelProvenance = lib.mkOption { type = lib.types.str; };

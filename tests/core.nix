@@ -28,7 +28,6 @@ let
   lyra = flake.darwinConfigurations.lyra;
   standalone = platform: system:
     flake.lib.core.mkHomeOutput {
-      name = "core-check-${platform}";
       inherit system;
       user = "check";
       modules = [
@@ -49,26 +48,25 @@ let
         else output.pkgs.stdenv.hostPlatform.isLinux;
     }
   );
-  # Output labels must not override explicitly composed native hostnames.
+  # Output attribute labels do not set native hostnames.
   namedLinux = flake.lib.core.mkNixosOutput {
-    name = "core-output-linux";
     system = "x86_64-linux";
     modules = [ { networking.hostName = "core-host-linux"; } ];
   };
   namedDarwin = flake.lib.core.mkDarwinOutput {
-    name = "core-output-darwin";
     system = "aarch64-darwin";
     modules = [ { networking.hostName = "core-host-darwin"; } ];
   };
   mergedHome = (flake.lib.core.mkNixosOutput {
-    name = "merged-home";
     system = "x86_64-linux";
-    homes.check = {
-      home.stateVersion = "24.11";
-      home.sessionVariables.DECLARED_HOME = "yes";
-    };
     modules = [
       flake.modules.nixos.homeManager
+      {
+        home-manager.users.check.imports = [ {
+          home.stateVersion = "24.11";
+          home.sessionVariables.DECLARED_HOME = "yes";
+        } ];
+      }
       {
         users.users.check.home = "/srv/check";
         home-manager.users.check.home.sessionVariables.SYSTEM_CONTRIBUTION = "yes";
@@ -78,26 +76,22 @@ let
   checks = {
     standaloneHomes = {
       root = (flake.lib.core.mkHomeOutput {
-        name = "root-check";
         system = "x86_64-linux";
         user = "root";
         modules = [ flake.modules.homeManager.profile-base ];
       }).config.home.homeDirectory == "/root";
       darwinRoot = (flake.lib.core.mkHomeOutput {
-        name = "root-check-darwin";
         system = "aarch64-darwin";
         user = "root";
         modules = [ flake.modules.homeManager.profile-base ];
       }).config.home.homeDirectory == "/root";
       override = (flake.lib.core.mkHomeOutput {
-        name = "override-check";
         system = "x86_64-linux";
         user = "check";
         homeDirectory = "/srv/check";
         modules = [ flake.modules.homeManager.profile-base ];
       }).config.home.homeDirectory == "/srv/check";
       nativeOverride = (flake.lib.core.mkHomeOutput {
-        name = "native-override-check";
         system = "x86_64-linux";
         user = "check";
         modules = [ flake.modules.homeManager.profile-base { home.homeDirectory = "/srv/native"; } ];
