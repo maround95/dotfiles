@@ -43,7 +43,7 @@ Pure downstream implementations remain path-backed where useful, especially
 shared option declarations that must deduplicate across repeated imports. For
 example, Wallust composition captures its dependencies outside `home.nix`, while
 the implementation and its option declarations remain in that imported file.
-Shared desktop app implementations are registered as paths in `aspects/default.nix`;
+Each desktop aspect's `default.nix` registers its own path-backed `home.nix`;
 Dux's repeated HM implementation likewise lives in `aspects/duxshell/home.nix`.
 
 Concrete composition nodes are `flake.modules.nixos.{ares,nova,vega,zeus}` and
