@@ -35,6 +35,10 @@ such as `pkgs`, `lib`, and `config` remain available.
 `channels.unstable`. Modules use `channels.<name>` at the site needing another
 channel; package sets are not stored in configuration options.
 
+The `nixpkgs` input follows `unstable`, so NixOS modules and packages default to
+the same source. `mainChannel` selects packages only; it does not switch the
+NixOS module source away from `unstable`.
+
 `flake.lib.core` exposes `mkNixosOutput`, `mkDarwinOutput`, and `mkHomeOutput`.
 Each takes `name`, `system`, optional `mainChannel` (default `"unstable"`), and
 explicit `modules`. They select packages with `withSystem`, attach secrets and
@@ -187,9 +191,22 @@ own their settings and consume those generated files.
 not run `dms setup` against the generated Mango wrapper. Dux does not change the
 greeter, preferred compositor, or idle/lid/suspend policy.
 
-## Desktop default-session policy
+## Consumer-owned system contracts
 
-`aspects/desktop-default-session.nix` collects
+Aspects import the contracts they consume; hosts and broad profiles need not
+pre-import them. The path-backed NixOS modules are
+`aspects/primary-user/nixos.nix` and
+`aspects/desktop-default-session/nixos.nix`. Their sibling `default.nix` files
+register `flake.modules.nixos.primary-user` and
+`flake.modules.nixos.desktop-default-session`. Repeated imports deduplicate
+natively by module path.
+
+The primary-user contract declares `custom.primaryUser` and
+`custom.primaryUserExtraGroups`, applying requested groups to the selected
+account. Consumers such as sudo and Docker import it themselves and contribute
+their required groups through normal module merging.
+
+Desktop/session consumers likewise import their session contract. It collects
 `custom.desktop.sessions.<name>`. If multiple sessions are enabled,
 `custom.desktop.preferred` selects one. Derived values are
 `custom.desktop.displayManager.defaultSession` and `defaultSessionCmd`;
@@ -200,10 +217,11 @@ greetd consumes the latter.
 No builds, activations, or real private repo are needed:
 
 ```sh
-for suite in core channels secrets desktop-shell; do
+for suite in core channels secrets desktop-shell aspects; do
   nix eval --impure --json --no-write-lock-file --expr "import ./tests/$suite.nix { flake = builtins.getFlake (toString ./.); }"
 done
 ```
 
 These cover native accounts/platforms/assertions, channel selection/laziness,
-synthetic secrets layering and embedded routing, and desktop provider behavior.
+synthetic secrets layering and embedded routing, desktop provider behavior, and
+standalone aspect composition with shared contracts.
