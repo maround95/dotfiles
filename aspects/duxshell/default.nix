@@ -16,7 +16,10 @@ in
       ...
     }:
     {
-      imports = [ flakeModules.nixos.desktop-shell ];
+      imports = [
+        flakeModules.nixos.desktop-shell
+        flakeModules.nixos.desktop-default-session
+      ];
 
       config =
         lib.mkIf

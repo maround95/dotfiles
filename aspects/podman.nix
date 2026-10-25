@@ -1,6 +1,8 @@
 { ... }:
 {
-  flake.modules.nixos.podman = { pkgs, ... }: {
+  flake.modules.nixos.podman = { pkgs, flakeModules, ... }: {
+    imports = [ flakeModules.nixos.primary-user ];
+
     virtualisation = {
       containers.enable = true;
 

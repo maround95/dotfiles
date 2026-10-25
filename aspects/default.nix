@@ -1,6 +1,6 @@
 {
   imports = [
-    ./primary-user.nix
+    ./primary-user
     ./boot.nix
     ./nix.nix
     ./sudo.nix
@@ -65,7 +65,7 @@
     ./steam.nix
     ./ollama.nix
     ./sshd.nix
-    ./desktop-default-session.nix
+    ./desktop-default-session
     ./home-manager.nix
   ];
 }

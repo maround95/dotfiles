@@ -12,7 +12,6 @@
       root = ./home/root.nix;
     };
     modules = [
-      config.flake.modules.nixos.desktop-default-session
       config.flake.modules.nixos.profile-common
       config.flake.modules.nixos.profile-development-docker
       config.flake.modules.nixos.profile-desktop-hyprland

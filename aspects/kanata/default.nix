@@ -1,6 +1,8 @@
 { ... }:
 {
-  flake.modules.nixos.kanata = { ... }: {
+  flake.modules.nixos.kanata = { flakeModules, ... }: {
+    imports = [ flakeModules.nixos.primary-user ];
+
     custom.primaryUserExtraGroups = [ "uinput" ];
 
     services.kanata = {

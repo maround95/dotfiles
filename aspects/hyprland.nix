@@ -1,11 +1,13 @@
 { ... }:
 {
   flake.modules.nixos.hyprland =
-    { inputs, pkgs, ... }:
+    { inputs, pkgs, flakeModules, ... }:
     let
       hyprlandPkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
     in
     {
+      imports = [ flakeModules.nixos.desktop-default-session ];
+
       programs.hyprland = {
         enable = true;
         package = hyprlandPkgs.hyprland;

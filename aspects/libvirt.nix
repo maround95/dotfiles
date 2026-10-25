@@ -1,6 +1,8 @@
 { ... }:
 {
-  flake.modules.nixos.libvirt = { pkgs, ... }: {
+  flake.modules.nixos.libvirt = { pkgs, flakeModules, ... }: {
+    imports = [ flakeModules.nixos.primary-user ];
+
     custom.primaryUserExtraGroups = [ "libvirtd" ];
 
     virtualisation.libvirtd.enable = true;

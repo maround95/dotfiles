@@ -1,11 +1,13 @@
 { ... }:
 {
-  flake.modules.nixos.greetd = { lib, pkgs, config, ... }:
+  flake.modules.nixos.greetd = { lib, pkgs, config, flakeModules, ... }:
     let
       cfg = config.custom.desktop.displayManager.greetd;
       sessionCmd = config.custom.desktop.displayManager.defaultSessionCmd;
     in
     {
+      imports = [ flakeModules.nixos.desktop-default-session ];
+
       options.custom.desktop.displayManager.greetd = {
         user = lib.mkOption {
           type = lib.types.str;

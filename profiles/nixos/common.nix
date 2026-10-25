@@ -1,8 +1,6 @@
 { flakeModules, pkgs, ... }:
 {
   imports = [
-    flakeModules.nixos.primary-user
-
     flakeModules.nixos.nix
     flakeModules.nixos.sudo
     flakeModules.nixos.polkit

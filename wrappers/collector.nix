@@ -65,7 +65,10 @@ in
       };
     in
     {
-      imports = [ flakeModules.nixos.desktop-shell ];
+      imports = [
+        flakeModules.nixos.desktop-shell
+        flakeModules.nixos.desktop-default-session
+      ];
       options.custom.desktop.mango.package = lib.mkOption {
         type = lib.types.package;
         readOnly = true;
