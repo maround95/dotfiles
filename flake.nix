@@ -2,7 +2,7 @@
   description = "Target-first flake starter";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.follows = "unstable";
     stable.url = "github:NixOS/nixpkgs/nixos-24.11";
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";

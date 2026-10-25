@@ -27,6 +27,7 @@ let
       }) ];
     } // mainChannel);
   checks = {
+    nixpkgsAlias = flake.inputs.nixpkgs.outPath == flake.inputs.unstable.outPath;
     channelNames = builtins.attrNames shared.channels == names;
     defaultChannel = shared.pkgs.hello.drvPath == shared.channels.unstable.hello.drvPath;
     defaultConstructor =
