@@ -1,18 +1,20 @@
-{ ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
   flake.modules.nixos.networking =
     {
       lib,
       config,
       pkgs,
-      flakeModules,
       ...
     }:
     let
       cfg = config.custom.hardware.networking;
     in
     {
-      imports = [ flakeModules.nixos.primary-user ];
+      imports = [ nixos.primary-user ];
 
       options.custom.hardware.networking.wifi.backend = lib.mkOption {
         type = lib.types.enum [

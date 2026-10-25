@@ -21,11 +21,30 @@ aspect's `default.nix`; single-file aspects stay single files.
 not flake-parts infrastructure. Local flake-parts modules are imported directly
 and need not be exported as `flakeModules`.
 
-Profiles and output-home files use direct path imports and one `flakeModules`
-argument for the native registry. Existing aspect definitions can instead close
-over the outer registry where natural. Modules also receive `inputs` and
-`channels`, but no `flakeLib` or `outputName` argument. Normal native arguments
-such as `pkgs`, `lib`, and `config` remain available.
+Composition files are ordinary flake-parts modules, explicitly imported by their
+directory entry points. They capture `config.flake.modules` from the outer
+flake-parts scope and register downstream modules. Inner functions receive native
+arguments such as `pkgs`, `lib`, and downstream `config`; only `inputs` and
+`channels` are forwarded as extra arguments. There is no custom `flakeModules`,
+`flakeLib`, or `outputName` argument, currying, or manual module keys.
+
+```nix
+{ config, ... }:
+let
+  home = config.flake.modules.homeManager;
+in {
+  flake.modules.homeManager.profile-shell-root = {
+    imports = [ home.profile-base home.zsh home.readline ];
+  };
+}
+```
+
+Pure downstream implementations remain path-backed where useful, especially
+shared option declarations that must deduplicate across repeated imports. For
+example, Wallust composition captures its dependencies outside `home.nix`, while
+the implementation and its option declarations remain in that imported file.
+Shared desktop app implementations are registered as paths in `aspects/default.nix`;
+Dux's repeated HM implementation likewise lives in `aspects/duxshell/home.nix`.
 
 Concrete composition nodes are `flake.modules.nixos.{ares,nova,vega,zeus}` and
 `flake.modules.darwin.lyra`. Host-specific HM nodes use `<host>-<user>` names:
@@ -47,7 +66,7 @@ NixOS module source away from `unstable`.
 
 `flake.lib.core` exposes `mkNixosOutput`, `mkDarwinOutput`, and `mkHomeOutput`.
 Each takes `system`, optional `mainChannel` (default `"unstable"`), and explicit
-`modules`. They select packages with `withSystem`, attach the three shared
+`modules`. They select packages with `withSystem`, attach `inputs` and `channels`
 arguments, then call the upstream constructor. They know nothing about private
 configuration; there is no output-name/homes routing API or universal dispatcher.
 
@@ -73,29 +92,32 @@ and `home.homeDirectory`. Use `pkgs.stdenv.hostPlatform` for platform facts.
 There is no separate target/persona model or custom helper library.
 
 Each named host module explicitly imports the `homeManager` integration and
-attaches named user modules. For example, `outputs/nova/nixos.nix` contains:
+attaches named user modules. In `outputs/nova/nixos.nix`, the outer module captures
+`modules = config.flake.modules`, then registers composition like:
 
 ```nix
-imports = [
-  flakeModules.nixos.homeManager
-  # Explicit public profiles and host-local files...
-  ./local.nix
-];
-home-manager.users = {
-  maroun.imports = [ flakeModules.homeManager.nova-maroun ];
-  root.imports = [ flakeModules.homeManager.nova-root ];
+flake.modules.nixos.nova = {
+  imports = [
+    modules.nixos.homeManager
+    # Explicit public profiles and host-local files...
+    ./local.nix
+  ];
+  home-manager.users = {
+    maroun.imports = [ modules.homeManager.nova-maroun ];
+    root.imports = [ modules.homeManager.nova-root ];
+  };
 };
 ```
 
-The user nodes register existing HM-only files such as
-`outputs/nova/home/root.nix`, containing explicit profiles, state versions, and
-overrides. System account declarations stay in `outputs/nova/local.nix`.
+User composition files such as `outputs/nova/home/root.nix` register their named
+HM nodes with explicit profiles, state versions, and overrides. System account
+declarations stay in `outputs/nova/local.nix`.
 Other system modules can still contribute to those same HM users through normal
 native module merging. Outputs without HM simply omit the integration and user
 composition. No user key or output identity is rediscovered during evaluation.
 
 `aspects/home-manager.nix` owns upstream HM integration, shared `inputs`,
-`channels`, and `flakeModules`, and the centralized system account-home fallback.
+`channels`, and the centralized system account-home fallback.
 Explicit nonstandard account homes remain authoritative. Direct path imports
 preserve native module deduplication without currying or manual module keys.
 
@@ -137,9 +159,11 @@ public and private contributions, even from an output with a different label.
 There is no constructor-name routing boundary. Extend a shared profile for shared
 behavior, or a specific host/user node for behavior owned by that composition.
 
-Private downstream modules receive `pkgs`, `inputs`, `channels`, `flakeModules`,
-and native host/account options just like public modules. The actual private repo
-was unavailable; consumers must migrate the old `modules.secrets` exports to
+Private downstream modules receive native arguments plus `inputs` and `channels`,
+just like public modules. Private composition captures `config.flake.modules` in
+the outer flake-parts module rather than requesting a downstream registry argument.
+The actual private repo was unavailable; consumers must migrate the old
+`modules.secrets` exports to
 `flakeModules.default` contributions. The separately maintained template is not
 a new input or gitlink, and no remote input or lock update is required here.
 

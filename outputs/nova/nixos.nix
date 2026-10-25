@@ -1,27 +1,32 @@
-{ inputs, flakeModules, ... }:
+{ config, ... }:
+let
+  modules = config.flake.modules;
+in
 {
-  imports = [
-    flakeModules.nixos.profile-common
-    flakeModules.nixos.profile-laptop
-    flakeModules.nixos.profile-development
-    flakeModules.nixos.profile-desktop-hyprland
-    flakeModules.nixos.profile-desktop-mango
-    flakeModules.nixos.homeManager
+  flake.modules.nixos.nova = { inputs, ... }: {
+    imports = [
+      modules.nixos.profile-common
+      modules.nixos.profile-laptop
+      modules.nixos.profile-development
+      modules.nixos.profile-desktop-hyprland
+      modules.nixos.profile-desktop-mango
+      modules.nixos.homeManager
 
-    flakeModules.nixos.steam
-    flakeModules.nixos.sshd
-    flakeModules.nixos.plasma
-    flakeModules.nixos.sway
-    flakeModules.nixos.zram-swap
+      modules.nixos.steam
+      modules.nixos.sshd
+      modules.nixos.plasma
+      modules.nixos.sway
+      modules.nixos.zram-swap
 
-    inputs.disko.nixosModules.disko
-    ./disko_config.nix
-    ./FA401EA
-    ./local.nix
-  ];
+      inputs.disko.nixosModules.disko
+      ./disko_config.nix
+      ./FA401EA
+      ./local.nix
+    ];
 
-  home-manager.users = {
-    maroun.imports = [ flakeModules.homeManager.nova-maroun ];
-    root.imports = [ flakeModules.homeManager.nova-root ];
+    home-manager.users = {
+      maroun.imports = [ modules.homeManager.nova-maroun ];
+      root.imports = [ modules.homeManager.nova-root ];
+    };
   };
 }

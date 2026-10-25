@@ -1,10 +1,15 @@
-{ flakeModules, ... }:
+{ config, ... }:
+let
+  home = config.flake.modules.homeManager;
+in
 {
-  imports = [
-    flakeModules.homeManager.profile-shell-maroun
-    flakeModules.homeManager.profile-desktop-darwin
-    flakeModules.homeManager.misc-tools
-    flakeModules.homeManager.sops
-  ];
-  home.stateVersion = "26.11";
+  flake.modules.homeManager.lyra-mdeeb = {
+    imports = [
+      home.profile-shell-maroun
+      home.profile-desktop-darwin
+      home.misc-tools
+      home.sops
+    ];
+    home.stateVersion = "26.11";
+  };
 }

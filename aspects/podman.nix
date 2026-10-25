@@ -1,7 +1,10 @@
-{ ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  flake.modules.nixos.podman = { pkgs, flakeModules, ... }: {
-    imports = [ flakeModules.nixos.primary-user ];
+  flake.modules.nixos.podman = { pkgs, ... }: {
+    imports = [ nixos.primary-user ];
 
     virtualisation = {
       containers.enable = true;

@@ -1,7 +1,10 @@
-{ ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  flake.modules.nixos.libvirt = { pkgs, flakeModules, ... }: {
-    imports = [ flakeModules.nixos.primary-user ];
+  flake.modules.nixos.libvirt = { pkgs, ... }: {
+    imports = [ nixos.primary-user ];
 
     custom.primaryUserExtraGroups = [ "libvirtd" ];
 

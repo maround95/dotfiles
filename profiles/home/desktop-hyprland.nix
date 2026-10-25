@@ -1,8 +1,9 @@
-{ flakeModules, ... }:
+{ config, ... }:
+let
+  home = config.flake.modules.homeManager;
+in
 {
-  imports = [
-    flakeModules.homeManager.hyprland
-    flakeModules.homeManager.profile-desktop-apps
-    flakeModules.homeManager.hyprland-apps
-  ];
+  flake.modules.homeManager.profile-desktop-hyprland = {
+    imports = [ home.hyprland home.profile-desktop-apps home.hyprland-apps ];
+  };
 }

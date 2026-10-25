@@ -1,7 +1,9 @@
-{ flakeModules, ... }:
+{ config, ... }:
+let
+  home = config.flake.modules.homeManager;
+in
 {
-  imports = [
-    flakeModules.homeManager.profile-desktop-apps
-    flakeModules.homeManager.mango-apps
-  ];
+  flake.modules.homeManager.profile-desktop-mango = {
+    imports = [ home.profile-desktop-apps home.mango-apps ];
+  };
 }

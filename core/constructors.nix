@@ -1,8 +1,7 @@
-{ inputs, lib, config, withSystem, ... }:
+{ inputs, lib, withSystem, ... }:
 let
   specialArgs = channels: {
     inherit inputs channels;
-    flakeModules = config.flake.modules;
   };
 in
 {

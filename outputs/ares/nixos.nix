@@ -1,26 +1,31 @@
-{ inputs, flakeModules, ... }:
+{ config, ... }:
+let
+  modules = config.flake.modules;
+in
 {
-  imports = [
-    flakeModules.nixos.profile-common
-    flakeModules.nixos.profile-laptop
-    flakeModules.nixos.profile-development
-    flakeModules.nixos.profile-desktop-hyprland
-    flakeModules.nixos.homeManager
+  flake.modules.nixos.ares = { inputs, ... }: {
+    imports = [
+      modules.nixos.profile-common
+      modules.nixos.profile-laptop
+      modules.nixos.profile-development
+      modules.nixos.profile-desktop-hyprland
+      modules.nixos.homeManager
 
-    flakeModules.nixos.steam
-    flakeModules.nixos.ollama
-    flakeModules.nixos.sshd
-    flakeModules.nixos.plasma
-    flakeModules.nixos.sway
+      modules.nixos.steam
+      modules.nixos.ollama
+      modules.nixos.sshd
+      modules.nixos.plasma
+      modules.nixos.sway
 
-    inputs.disko.nixosModules.disko
-    ./disko_config.nix
-    ./l5p-16ach6h
-    ./local.nix
-  ];
+      inputs.disko.nixosModules.disko
+      ./disko_config.nix
+      ./l5p-16ach6h
+      ./local.nix
+    ];
 
-  home-manager.users = {
-    maroun.imports = [ flakeModules.homeManager.ares-maroun ];
-    root.imports = [ flakeModules.homeManager.ares-root ];
+    home-manager.users = {
+      maroun.imports = [ modules.homeManager.ares-maroun ];
+      root.imports = [ modules.homeManager.ares-root ];
+    };
   };
 }

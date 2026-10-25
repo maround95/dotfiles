@@ -1,39 +1,42 @@
-{ flakeModules, pkgs, ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  imports = [
-    flakeModules.nixos.nix
-    flakeModules.nixos.sudo
-    flakeModules.nixos.polkit
-    flakeModules.nixos.sops
+  flake.modules.nixos.profile-common = { pkgs, ... }: {
+    imports = [
+      nixos.nix
+      nixos.sudo
+      nixos.polkit
+      nixos.sops
 
-    flakeModules.nixos.boot-systemd-boot
-    flakeModules.nixos.boot-systemd-initrd
-    flakeModules.nixos.boot-secureboot
+      nixos.boot-systemd-boot
+      nixos.boot-systemd-initrd
+      nixos.boot-secureboot
 
-    flakeModules.nixos.audio
-    flakeModules.nixos.bluetooth
-    flakeModules.nixos.networking
-    flakeModules.nixos.udev
+      nixos.audio
+      nixos.bluetooth
+      nixos.networking
+      nixos.udev
 
-    flakeModules.nixos.kanata
-    flakeModules.nixos.ntp
+      nixos.kanata
+      nixos.ntp
 
-    flakeModules.nixos.console
-    flakeModules.nixos.env
-    flakeModules.nixos.fonts
-    flakeModules.nixos.latest-kernel
-    flakeModules.nixos.xkb
+      nixos.console
+      nixos.env
+      nixos.fonts
+      nixos.latest-kernel
+      nixos.xkb
 
-    flakeModules.nixos.git
-    flakeModules.nixos.zsh
-    flakeModules.nixos.nix-ld
-    flakeModules.nixos.misc-tools
-  ];
+      nixos.git
+      nixos.zsh
+      nixos.nix-ld
+      nixos.misc-tools
+    ];
 
-  time.timeZone = "Europe/Berlin";
-  i18n.defaultLocale = "en_US.UTF-8";
+    time.timeZone = "Europe/Berlin";
+    i18n.defaultLocale = "en_US.UTF-8";
 
-  environment.systemPackages = with pkgs; [
-    curl
-  ];
+    environment.systemPackages = with pkgs; [ curl ];
+  };
 }

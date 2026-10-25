@@ -1,7 +1,10 @@
-{ ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  flake.modules.nixos.sudo = { flakeModules, ... }: {
-    imports = [ flakeModules.nixos.primary-user ];
+  flake.modules.nixos.sudo = {
+    imports = [ nixos.primary-user ];
 
     security.sudo = {
       enable = true;

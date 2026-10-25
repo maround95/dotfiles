@@ -1,7 +1,10 @@
-{ ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  flake.modules.nixos.plasma = { flakeModules, ... }: {
-    imports = [ flakeModules.nixos.desktop-default-session ];
+  flake.modules.nixos.plasma = {
+    imports = [ nixos.desktop-default-session ];
 
     services.desktopManager.plasma6.enable = true;
 

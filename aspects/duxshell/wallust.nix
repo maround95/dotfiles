@@ -1,6 +1,5 @@
 {
   config,
-  flakeModules,
   inputs,
   lib,
   pkgs,
@@ -101,8 +100,6 @@ let
   };
 in
 {
-  imports = [ flakeModules.homeManager.wallust ];
-
   config = lib.mkIf (targets != [ ] && cfg.theming == "wallust") {
     custom.duxshell.settings = {
       currentThemeName = lib.mkDefault "custom";

@@ -1,14 +1,19 @@
-{ flakeModules, ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  imports = [
-    flakeModules.nixos.desktop-shell
-    flakeModules.nixos.duxshell
-    flakeModules.nixos.wayland
-    flakeModules.nixos.hyprland
-    flakeModules.nixos.greetd
-    flakeModules.nixos.playerctld
-    flakeModules.nixos.kdeconnect
-    # flakeModules.nixos.flatpak
-    flakeModules.nixos.avahi
-  ];
+  flake.modules.nixos.profile-desktop-hyprland = {
+    imports = [
+      nixos.desktop-shell
+      nixos.duxshell
+      nixos.wayland
+      nixos.hyprland
+      nixos.greetd
+      nixos.playerctld
+      nixos.kdeconnect
+      # nixos.flatpak
+      nixos.avahi
+    ];
+  };
 }

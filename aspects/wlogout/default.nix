@@ -1,6 +1,5 @@
-{ lib, ... }:
+{ lib, config, ... }:
 {
-  flake.modules.homeManager.wlogout = { config, ... }: {
     options.custom.desktop.logoutCommand = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -138,5 +137,4 @@
         ];
       };
     };
-  };
 }

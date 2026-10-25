@@ -43,29 +43,32 @@
     ./hyprland-apps.nix
     ./plasma.nix
     ./sway.nix
-    ./dunst.nix
-    ./awww.nix
-    ./swayosd.nix
-    ./rofi
-    ./waybar
-    ./wlogout
     ./greetd.nix
     ./avahi.nix
     ./flatpak.nix
     ./kdeconnect.nix
     ./playerctld.nix
-    ./kitty.nix
     ./firefox
-    ./brave.nix
-    ./discord.nix
-    ./xdg-desktop.nix
     ./theme
     ./wallust
-    ./desktop-tools.nix
     ./steam.nix
     ./ollama.nix
     ./sshd.nix
     ./desktop-default-session
     ./home-manager.nix
   ];
+
+  flake.modules.homeManager = {
+    dunst = ./dunst.nix;
+    awww = ./awww.nix;
+    swayosd = ./swayosd.nix;
+    rofi = ./rofi;
+    waybar = ./waybar;
+    wlogout = ./wlogout;
+    kitty = ./kitty.nix;
+    brave = ./brave.nix;
+    discord = ./discord.nix;
+    xdg-desktop = ./xdg-desktop.nix;
+    desktop-tools = ./desktop-tools.nix;
+  };
 }

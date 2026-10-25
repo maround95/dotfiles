@@ -1,7 +1,10 @@
-{ ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  flake.modules.nixos.sway = { flakeModules, ... }: {
-    imports = [ flakeModules.nixos.desktop-default-session ];
+  flake.modules.nixos.sway = {
+    imports = [ nixos.desktop-default-session ];
 
     programs.sway.enable = true;
 

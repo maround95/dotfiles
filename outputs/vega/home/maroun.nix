@@ -1,8 +1,10 @@
-{ flakeModules, ... }:
+{ config, ... }:
+let
+  home = config.flake.modules.homeManager;
+in
 {
-  imports = [
-    flakeModules.homeManager.profile-shell-maroun
-    flakeModules.homeManager.profile-desktop-hyprland
-  ];
-  home.stateVersion = "24.11";
+  flake.modules.homeManager.vega-maroun = {
+    imports = [ home.profile-shell-maroun home.profile-desktop-hyprland ];
+    home.stateVersion = "24.11";
+  };
 }

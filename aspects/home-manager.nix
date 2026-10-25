@@ -1,6 +1,5 @@
-{ inputs, config, ... }:
+{ inputs, ... }:
 let
-  flakeModules = config.flake.modules;
   embedded = { config, lib, pkgs, channels, ... }: {
     # Keep the system account authoritative, including nonstandard homes.
     users.users = lib.mapAttrs (user: _: {
@@ -14,7 +13,7 @@ let
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      extraSpecialArgs = { inherit inputs channels flakeModules; };
+      extraSpecialArgs = { inherit inputs channels; };
     };
   };
 in

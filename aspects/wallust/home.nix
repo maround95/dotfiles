@@ -2,7 +2,6 @@
   lib,
   pkgs,
   config,
-  flakeModules,
   ...
 }:
 let
@@ -22,10 +21,6 @@ let
   waybar = config.custom.desktop.shellTargets.waybar != [ ];
 in
 {
-  imports = [
-    flakeModules.homeManager.desktop-shell
-    flakeModules.homeManager.theme
-  ];
   options.custom.wallust = {
     package = lib.mkOption {
       type = lib.types.package;

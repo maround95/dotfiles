@@ -1,8 +1,9 @@
-{ flakeModules, ... }:
+{ config, ... }:
+let
+  nixos = config.flake.modules.nixos;
+in
 {
-  imports = [
-    flakeModules.nixos.desktop-shell
-    flakeModules.nixos.duxshell
-    flakeModules.nixos.mango
-  ];
+  flake.modules.nixos.profile-desktop-mango = {
+    imports = [ nixos.desktop-shell nixos.duxshell nixos.mango ];
+  };
 }
