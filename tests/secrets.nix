@@ -1,6 +1,7 @@
-# Evaluation only. Run with the locked nixpkgs lib, without private consumers.
-{ lib }:
+# Evaluation only, with synthetic secrets and no real private consumers.
+{ flake }:
 let
+  lib = flake.inputs.nixpkgs.lib;
   loader = inputs: (import ../core/private.nix { inherit inputs lib; }).flake.lib.core.secretsModulesFor;
   fixtures.modules.secrets = {
     nixos.x86_64-linux = {
@@ -38,15 +39,45 @@ let
     in
     !(builtins.tryEval (builtins.deepSeq result true)).success;
   invalid = [ null { } "singleton.nix" (args: { }) 1 ];
-  novaRoot = import ../outputs/nova/home/root.nix {
-    config.custom.target.system = "x86_64-linux";
-    pkgs.zsh = "zsh";
-    flakeLib.core.secretsModulesFor = load;
-    flakeModules = {
-      generic.target = { };
-      homeManager.platform-linux = { };
-      homeManager.profile-shell-root = { };
+  # Re-evaluate the real flake graph with synthetic secrets, not production hooks.
+  marker = value: { lib, ... }: {
+    testSecretsLayers = lib.mkAfter [ value ];
+  };
+  synthetic = (import ../flake.nix).outputs (flake.inputs // {
+    self = flake;
+    secrets.modules.secrets.home.x86_64-linux = {
+      common = [ ({ lib, ... }: {
+        options.testSecretsLayers = lib.mkOption { type = lib.types.listOf lib.types.str; };
+        config.testSecretsLayers = lib.mkAfter [ "common" ];
+      }) ];
+      outputs = {
+        nova = {
+          modules = [ (marker "nova") ];
+          users.root = [ (marker "nova-root") ];
+          users.maroun = [ (marker "nova-maroun") ];
+        };
+        ares = {
+          modules = [ (marker "ares") ];
+          users.root = [ (marker "ares-root") ];
+        };
+        variant = {
+          modules = [ (marker "variant") ];
+          users.root = [ (marker "variant-root") ];
+        };
+      };
     };
+  });
+  layers = output: user: output.config.home-manager.users.${user}.testSecretsLayers;
+  variant = synthetic.lib.core.mkNixosOutput {
+    name = "variant";
+    system = "x86_64-linux";
+    modules = [
+      synthetic.modules.nixos.homeManager
+      {
+        networking.hostName = "nova";
+        home-manager.users.root.home.stateVersion = "24.11";
+      }
+    ];
   };
   checks = {
     nixosOrder = load nixos == [ "nixos-common" "nixos-nova" ];
@@ -54,7 +85,13 @@ let
     homeOrder = load home == [ "home-common" "home-nova" "nova-root" ];
     homeUserRouting = load (home // { user = "maroun"; }) == [ "home-common" "home-nova" "nova-maroun" ];
     homeOutputRouting = load (home // { outputName = "ares"; }) == [ "home-common" "home-ares" "ares-root" ];
-    novaRootRouting = lib.drop 4 novaRoot.home-manager.users.root.imports == [ "home-common" "home-nova" "nova-root" ];
+    # Native list definitions are visited in reverse import order at equal priority.
+    novaRootRouting = layers synthetic.nixosConfigurations.nova "root" == [ "nova-root" "nova" "common" ];
+    aresRootRouting = layers synthetic.nixosConfigurations.ares "root" == [ "ares-root" "ares" "common" ];
+    embeddedUserRouting = layers synthetic.nixosConfigurations.nova "maroun" == [ "nova-maroun" "nova" "common" ];
+    embeddedOutputNotHostname = variant.config.networking.hostName == "nova"
+      && variant.config.home-manager.users.root.home.username == "root"
+      && layers variant "root" == [ "variant-root" "variant" "common" ];
     # A variant with the same host identity still selects its own output key.
     outputNotHostname = load (nixos // { outputName = "nova-vm"; }) == [ "nixos-common" "nixos-vm" ];
     absentInput = loader { } home == [ ];

@@ -1,5 +1,7 @@
-{ flakeModules, ... }:
+flakeModules:
+{ ... }:
 {
+  key = toString ./desktop-hyprland.nix;
   imports = [
     flakeModules.nixos.desktop-shell
     flakeModules.nixos.duxshell

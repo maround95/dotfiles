@@ -56,9 +56,7 @@ let
       name = "check-mango";
       system = "x86_64-linux";
       user = "check";
-      platform = "linux";
       modules = [
-        flake.modules.homeManager.platform-linux
         flake.modules.homeManager.profile-base
         flake.modules.homeManager.profile-desktop-mango
         { custom.desktop.shells.mango = "dms"; }
@@ -69,9 +67,7 @@ let
       name = "check-wsl";
       system = "x86_64-linux";
       user = "check";
-      platform = "wsl";
       modules = [
-        flake.modules.homeManager.platform-wsl
         flake.modules.homeManager.profile-base
         flake.modules.homeManager.profile-wsl
       ];

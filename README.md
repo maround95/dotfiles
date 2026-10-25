@@ -1,23 +1,99 @@
-# target-first starter
+# Explicit output graph
 
-This starter uses four top-level concepts:
+The architecture is `outputs -> profiles -> aspects`:
 
-- `core/` for flake infrastructure
-- `aspects/` for shared reusable capabilities
-- `profiles/` for curated combinations of aspects
-- `outputs/` for the explicit flake output graph
+- `outputs/` owns explicit output composition, accounts, state versions, and
+  host-local hardware/disk files.
+- `profiles/` explicitly composes reusable aspects; system profiles do not
+  automatically select Home Manager profiles.
+- `aspects/` owns reusable capabilities and integrations.
+- `core/` owns the native module registry, channels, secrets loading, and three
+  thin output constructors.
 
-## Minimal model
+Directories are not auto-discovered. Companion files live alongside their
+aspect's `default.nix`; single-file aspects stay single files.
 
-The starter keeps the architecture intentionally small:
+## Registry and module arguments
 
-- `outputs/` is primary: it defines the concrete graph the flake exposes
-- `aspects/` is a shared library: reusable features, platform guards, and integrations
-- `profiles/` composes aspects into reusable configurations
-- `core/` provides infrastructure: package-set constructors, overlays, constructors, target facts, and the base `custom.lib`
+`inputs.flake-parts.flakeModules.modules` provides the native
+`flake.modules.<class>.<name>` registry. Classes are `nixos`, `darwin`, and
+`homeManager`; `generic` is for downstream modules usable across families,
+not flake-parts infrastructure. Local flake-parts modules are imported directly
+and need not be exported as `flakeModules`.
 
-Aspects with companion files live in their own directory with a `default.nix` entry point.
-Standalone aspects remain single `.nix` files. Profiles live alongside aspects, grouped by module family.
+Registrations close over the outer flake registry. Downstream modules receive
+`inputs`, `channels`, and the constructor's `outputName`, not a forwarded registry
+or flake library. Normal native arguments such as `pkgs`, `lib`, and `config`
+remain available.
+
+## Channels and constructors
+
+`core/pkgs.nix` defines one shared lazy `channels` map per system:
+`stable`, `unstable`, and `unstable-small`. Flake-parts `pkgs` defaults to
+`channels.unstable`. Modules use `channels.<name>` at the site needing another
+channel; package sets are not stored in configuration options.
+
+`flake.lib.core` exposes `mkNixosOutput`, `mkDarwinOutput`, and `mkHomeOutput`.
+Each takes `name`, `system`, optional `mainChannel` (default `"unstable"`), and
+explicit `modules`. They select packages with `withSystem`, attach secrets and
+arguments, then call the upstream constructor. There is no universal dispatcher.
+
+`mkHomeOutput` additionally takes `user` and optional `homeDirectory`. It sets
+native HM account defaults: `/root`, `/Users/<user>` on Darwin, or `/home/<user>`
+on Linux. Explicit directories and native HM module overrides are supported.
+WSL is simply the explicit `profile-wsl` HM profile importing `wslu`.
+
+## Identity and embedded Home Manager
+
+The output `name` is a routing identity, not the hostname or account name.
+Systems own `networking.hostName` and `users.users`; HM owns `home.username`
+and `home.homeDirectory`. Use `pkgs.stdenv.hostPlatform` for platform facts.
+There is no separate target/persona model or custom helper library.
+
+`aspects/home-manager.nix` owns embedded HM infrastructure: shared inputs and
+channels, output identity, and per-user secrets via `home-manager.sharedModules`.
+The HM user attribute key selects the secrets user layer. System accounts own
+home directories; one shared fallback supplies standard homes when needed,
+without overriding explicitly configured nonstandard homes. Output-local home
+files contain only accounts, explicit profiles, state versions, and overrides.
+
+Import-time user routing uses Nix's native submodule `_prefix` (the HM attribute
+key), since the config-time `name` argument cannot safely select imports. This
+does not infer identity from file paths. Curried profiles retain explicit module
+keys so shared imports still deduplicate.
+
+Hardware and disks remain host-local, for example
+`outputs/ares/disko_config.nix`, `outputs/ares/l5p-16ach6h/`, and
+`outputs/ares/local.nix`.
+
+## Optional secrets
+
+The optional secrets input exports lists at:
+
+```nix
+modules.secrets.<family>.<system>.common
+modules.secrets.<family>.<system>.outputs.<outputName>.modules
+modules.secrets.home.<system>.outputs.<outputName>.users.<user>
+```
+
+Families are `nixos`, `darwin`, and `home`. Imports layer common -> output ->
+HM user. Missing layers yield `[]`; present layers must be lists, not `null`
+or singleton modules. Normal Nix module merging applies (use `mkDefault`,
+`mkForce`, etc. for priorities). Routing uses constructor identity, never
+`networking.hostName` or inferred paths.
+
+```nix
+modules.secrets.home.x86_64-linux.common = [ ./home/common.nix ];
+modules.secrets.home.x86_64-linux.outputs.nova.modules = [ ./home/nova.nix ];
+modules.secrets.home.x86_64-linux.outputs.nova.users.root = [ ./home/nova-root.nix ];
+```
+
+Secrets modules use the same native module context: `pkgs`, `channels`, `inputs`,
+and native host/account options. Only the available stub and cloned template
+were audited, not the actual private repo. Private consumers must migrate any
+old target/custom-lib/custom-home options or package helper arguments to these
+native contracts before use. The template is maintained separately; it is not
+a new flake input or gitlink.
 
 ## Desktop shell providers
 
@@ -79,226 +155,34 @@ Wallust snapshots its palette for later template regeneration without resetting
 it on rebuild. Matugen is disabled in both theme modes; GTK/Qt theme ownership
 remains unchanged.
 
+Wallust exposes `custom.wallust.package` and `custom.wallust.settings`, links
+colorschemes under `~/.config/wallust/colorschemes`, and generates templates for
+Kitty, Rofi, Waybar, Hyprland, Neovim, Zellij, and Dunst as applicable. Initial
+palette generation uses `custom.theme.colorscheme`; application aspects still
+own their settings and consume those generated files.
+
 `Super+A` launches applications, `Super+Q` closes the active window once, and
 `Super+D` is unbound in both compositors. Nix owns compositor configuration: do
 not run `dms setup` against the generated Mango wrapper. Dux does not change the
 greeter, preferred compositor, or idle/lid/suspend policy.
 
-Quick evaluation-only checks (no builds, activation, or runtime tests):
-
-```sh
-nix eval --impure --json --expr 'import ./tests/desktop-shell.nix { flake = builtins.getFlake (toString ./.); }'
-```
-
-## Package and channel model
-
-- `core/pkgs.nix` owns the per-system channel context through flake-parts `perSystem`
-- `pkgsByChannel` is lazy and contains the named package sets: `stable`, `unstable`, and `unstable-small`
-- `pkgsFor` is the explicit secondary-channel escape hatch
-- output constructors still choose a `mainChannel` explicitly from that shared per-system channel context
-- modules receive:
-  - `pkgs` as the selected output main channel
-  - `pkgsFor` as a module argument for explicit access to alternate named channels
-
-## Target facts and shared lib
-
-`core/target.nix` provides:
-
-- `custom.target` with stable target-wide facts:
-  - `host`
-  - `platform`
-  - `kind`
-  - `os`
-  - `system`
-- `custom.lib`, an extensible namespaced helper surface inside the module graph
-
-The starter seeds only:
-
-- `custom.lib.module.*`
-- `custom.lib.target.*`
-
-Modules should prefer contributing leaves when extending `custom.lib`.
-
-## Current concrete example
-
-Ares is the first concrete output and embeds Home Manager explicitly under:
-
-- `outputs/nixos/ares/default.nix`
-- `outputs/nixos/ares/home/maroun.nix`
-- `outputs/nixos/ares/home/root.nix`
-
-
 ## Desktop default-session policy
 
-The starter now includes a shared NixOS desktop session contract at `aspects/desktop-default-session.nix`.
-Desktop environment modules can contribute session definitions under `custom.desktop.sessions.<name>`, and if more than one session is enabled, `custom.desktop.preferred` must be set to one of those names.
+`aspects/desktop-default-session.nix` collects
+`custom.desktop.sessions.<name>`. If multiple sessions are enabled,
+`custom.desktop.preferred` selects one. Derived values are
+`custom.desktop.displayManager.defaultSession` and `defaultSessionCmd`;
+greetd consumes the latter.
 
-Derived values are exposed at:
-- `custom.desktop.displayManager.defaultSession`
-- `custom.desktop.displayManager.defaultSessionCmd`
+## Evaluation-only tests
 
-## Overlays
+No builds, activations, or real private repo are needed:
 
-Global overlays are intentionally empty for now. Local packages and external flake packages should be referenced explicitly rather than injected into every `pkgs` set.
-
-- The public model is `pkgs` for the output's `mainChannel`, plus a lazy `pkgsFor` module argument for rare secondary-channel access.
-- Package sets are intentionally not stored under `config.custom.*`.
-- Cross-channel packages should use `pkgsFor "channel"` at the exact aspect/package site that needs them.
-- True overlays should be reserved for package-set-wide transformations.
-
-## Optional secrets flake
-
-The public flake can consume an optional `secrets` input without knowing the
-private repo's internal file layout. If the input is present, constructors and
-embedded Home Manager subfiles import layered module lists from a small public
-export contract. Missing paths return `[]`, so behavior is unchanged when the
-input or a layer is absent. Every present layer must be a list; `null` and
-singleton modules are rejected rather than coerced.
-
-The lookup shape is:
-
-```nix
-inputs.secrets.modules.secrets.<family>.<system>.common
-inputs.secrets.modules.secrets.<family>.<system>.outputs.<outputName>.modules
-inputs.secrets.modules.secrets.home.<system>.outputs.<outputName>.users.<user>
+```sh
+for suite in core channels secrets desktop-shell; do
+  nix eval --impure --json --no-write-lock-file --expr "import ./tests/$suite.nix { flake = builtins.getFlake (toString ./.); }"
+done
 ```
 
-Where:
-
-- `family` is `nixos`, `home`, or `darwin`
-- `system` is a Nix system string such as `x86_64-linux`
-- `outputName` is the main flake output name, such as `ares` or `ares-vm`, not the hostname
-- `user` is the Home Manager user key, only for Home Manager graphs
-
-Modules are imported from general to specific:
-
-1. family/system `common`
-2. output-specific modules
-3. Home Manager user-specific modules
-
-Examples:
-
-```nix
-# Applies to all x86_64-linux NixOS outputs.
-modules.secrets.nixos.x86_64-linux.common = [ ./nixos/common.nix ];
-
-# Applies only to nixosConfigurations.ares.
-modules.secrets.nixos.x86_64-linux.outputs.ares.modules = [ ./nixos/ares.nix ];
-
-# Applies to all x86_64-linux Home Manager graphs.
-modules.secrets.home.x86_64-linux.common = [ ./home/common.nix ];
-
-# Applies to all HM users under nixosConfigurations.ares.
-modules.secrets.home.x86_64-linux.outputs.ares.modules = [ ./home/ares.nix ];
-
-# Applies only to home-manager.users.maroun under nixosConfigurations.ares.
-modules.secrets.home.x86_64-linux.outputs.ares.users.maroun = [ ./home/ares-maroun.nix ];
-```
-
-Those secrets modules join the same module graph, so they can use `pkgs`,
-`config.custom.target`, `config.custom.lib`, `pkgsFor`, and in
-Home Manager graphs, `home.username` / optional `custom.home.identity`.
-
-The secrets repo can stay tiny by exporting only `common`, or it can add
-selected output/user hooks later without changing the main flake.
-
-
-## Constructor contract
-
-Constructors build output evaluations; output files still own composition.
-
-- `mkNixosOutput` takes an explicit `target` attrset. The output name and host
-  identity do not have to be the same, which keeps variants like `ares-vm`
-  clean.
-- `mkHomeOutput` separates the flake output `name` from the local Home Manager
-  `user`. HM owns the actual local username through `home.username`; this repo
-  only adds optional `custom.home.identity` for reusable persona/profile
-  identity across machines.
-
-## Ares host-local boundary
-
-Ares imports its disk layout and laptop hardware files directly from `outputs/nixos/ares/`:
-
-- `disko_config.nix` owns the disk layout.
-- `l5p-16ach6h/` owns Legion 5 Pro hardware/specialisation config.
-- `local.nix` owns host facts copied from the old Ares system file: hostname, state version, generated hardware-configuration facts, firmware/microcode, usbmuxd, and host-only packages.
-
-These are intentionally host-local files, not reusable aspects.
-
-
-## Latest slice
-
-- Added NixOS Wayland and Hyprland aspects.
-- `profile-desktop-hyprland` now imports those aspect faces instead of enabling Hyprland inline.
-- Ares explicitly selects `custom.desktop.preferred = "hyprland"`.
-- The Home Manager Hyprland face is intentionally a placeholder for the next slice.
-
-
-## Current migration slice: greetd
-
-- Added `aspects/greetd.nix`.
-- `profile-desktop-hyprland` now imports `nixos.greetd`.
-- greetd consumes `custom.desktop.displayManager.defaultSessionCmd` from the session collector.
-- Ares sets `custom.desktop.displayManager.greetd.user = "maroun"`.
-
-
-## Latest slice
-
-Added HM desktop support daemons: dunst, swww, and swayosd.
-
-## Latest slice: Kitty HM aspect
-
-- Added `aspects/kitty.nix`.
-- Added `flake.modules.homeManager.kitty`.
-- Imported Kitty into `profile-desktop-hyprland`.
-- Kept the settings close to the old Snowfall Kitty module.
-
-
-## Current migration slice
-
-- Added minimal Home Manager Firefox aspect.
-- Firefox is imported by the Hyprland desktop profile.
-- Betterfox, addons, and CSS hacks are intentionally postponed.
-
-## Wallust slice
-
-The HM desktop profile now imports `flakeModules.homeManager.wallust` after the base theme.
-Wallust owns:
-
-- `custom.wallust.package`
-- `custom.wallust.settings`
-- colorscheme links under `~/.config/wallust/colorschemes`
-- templates for Kitty, Rofi, Waybar, Hyprland, and Dunst
-- first-activation colorscheme generation using `custom.theme.colorscheme`
-
-The existing app aspects remain responsible for their own config, but consume generated Wallust outputs where needed.
-
-
-## System-common completion slice
-
-Added base NixOS aspects for nix settings, sudo, polkit, sops, audio, bluetooth, ntp, console/env/fonts/latest-kernel/xkb, nix-ld, and common tools. These are wired through `profile-common`.
-
-## Shell/dev HM slice 1
-
-Ported lightweight Home Manager shell/development aspects:
-
-- direnv
-- readline/inputrc
-- starship
-- zoxide
-- lazygit
-- yazi
-- zellij, including old config/layout files
-
-Heavier old modules remain next:
-
-- tmux, because old config depends on custom tmux tools and mvim package metadata
-- nvim/mvim, because old config depends on the old custom mvim package set/input wiring
-
-## Port slice: HM nvim/mvim
-
-- Added `aspects/nvim.nix`.
-- Added `nvim-maroun` input.
-- Uses the input's `mvimPackages` overlay locally via `pkgs.extend`, not globally.
-- Wires `mvim` into Maroun's shell profile and sets EDITOR/VISUAL.
-- Wallust now emits the old `colors-wal.vim` template for Neovim consumers.
+These cover native accounts/platforms/assertions, channel selection/laziness,
+synthetic secrets layering and embedded routing, and desktop provider behavior.

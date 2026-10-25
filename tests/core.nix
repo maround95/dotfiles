@@ -1,5 +1,5 @@
 # Evaluation only; run from the repository root (no builds or activations):
-# nix eval --impure --json --expr 'import ./tests/core.nix { flake = builtins.getFlake (toString ./.); }'
+# nix eval --impure --json --no-write-lock-file --expr 'import ./tests/core.nix { flake = builtins.getFlake (toString ./.); }'
 { flake }:
 let
   lib = flake.nixosConfigurations.nova.pkgs.lib;
@@ -29,12 +29,11 @@ let
   standalone = platform: system:
     flake.lib.core.mkHomeOutput {
       name = "core-check-${platform}";
-      inherit system platform;
+      inherit system;
       user = "check";
       modules = [
-        flake.modules.homeManager.${"platform-${platform}"}
         flake.modules.homeManager.profile-base
-      ];
+      ] ++ lib.optional (platform == "wsl") flake.modules.homeManager.profile-wsl;
     };
   standaloneChecks = lib.genAttrs [ "linux" "darwin" "wsl" ] (
     platform:
@@ -62,6 +61,41 @@ let
     modules = [ { networking.hostName = "core-host-darwin"; } ];
   };
   checks = {
+    standaloneHomes = {
+      root = (flake.lib.core.mkHomeOutput {
+        name = "root-check";
+        system = "x86_64-linux";
+        user = "root";
+        modules = [ flake.modules.homeManager.profile-base ];
+      }).config.home.homeDirectory == "/root";
+      darwinRoot = (flake.lib.core.mkHomeOutput {
+        name = "root-check-darwin";
+        system = "aarch64-darwin";
+        user = "root";
+        modules = [ flake.modules.homeManager.profile-base ];
+      }).config.home.homeDirectory == "/root";
+      override = (flake.lib.core.mkHomeOutput {
+        name = "override-check";
+        system = "x86_64-linux";
+        user = "check";
+        homeDirectory = "/srv/check";
+        modules = [ flake.modules.homeManager.profile-base ];
+      }).config.home.homeDirectory == "/srv/check";
+      nativeOverride = (flake.lib.core.mkHomeOutput {
+        name = "native-override-check";
+        system = "x86_64-linux";
+        user = "check";
+        modules = [ flake.modules.homeManager.profile-base { home.homeDirectory = "/srv/native"; } ];
+      }).config.home.homeDirectory == "/srv/native";
+    };
+    embeddedHomeOverride =
+      (namedLinux.extendModules { modules = [
+        flake.modules.nixos.homeManager
+        {
+          users.users.check.home = "/srv/check";
+          home-manager.users.check.home.stateVersion = "24.11";
+        }
+      ]; }).config.home-manager.users.check.home.homeDirectory == "/srv/check";
     inherit concreteLinux;
     concreteDarwin = {
       accounts = builtins.attrNames lyra.config.home-manager.users == [ "mdeeb" ]

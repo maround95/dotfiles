@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
   flakeConfig = config;
+  flakeModules = config.flake.modules;
   mkMango =
     { pkgs, backend }:
     flakeConfig.flake.wrappers.mangowc.wrap {
@@ -53,7 +54,6 @@ in
   flake.modules.nixos.mango =
     {
       config,
-      flakeModules,
       lib,
       pkgs,
       ...
@@ -84,7 +84,6 @@ in
   flake.modules.homeManager.mango-apps =
     {
       config,
-      flakeModules,
       lib,
       osConfig ? null,
       pkgs,

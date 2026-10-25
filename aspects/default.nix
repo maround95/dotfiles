@@ -1,8 +1,5 @@
 {
   imports = [
-    ./platform-linux.nix
-    ./platform-darwin.nix
-    ./platform-wsl.nix
     ./primary-user.nix
     ./boot.nix
     ./nix.nix

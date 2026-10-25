@@ -7,14 +7,7 @@
   flake.nixosConfigurations.zeus = config.flake.lib.core.mkNixosOutput {
     name = "zeus";
     system = "x86_64-linux";
-    mainChannel = "unstable";
-    target = {
-      host = "zeus";
-      platform = "linux";
-      kind = "system";
-    };
     modules = [
-      config.flake.modules.nixos.platform-linux
       config.flake.modules.nixos.desktop-default-session
       config.flake.modules.nixos.profile-common
       config.flake.modules.nixos.profile-development-docker
@@ -34,8 +27,8 @@
       ./disko_config.nix
 
       ./local.nix
-      ./home/maroun.nix
-      ./home/root.nix
+      (import ./home/maroun.nix config.flake.modules)
+      (import ./home/root.nix config.flake.modules)
     ];
   };
 }

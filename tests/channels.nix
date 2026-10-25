@@ -12,32 +12,35 @@ let
           else throw "Unselected channel forced: ${name}";
       }) names);
     }).perSystem { inherit system; })._module.args;
-  context = args: mainChannel:
+  output = args: mainChannel:
     (import ../core/constructors.nix {
       inputs = flake.inputs;
       lib = flake.inputs.nixpkgs.lib;
       config.flake = flake;
       withSystem = _: f: f args;
-    }).flake.lib.core.mkOutputContext ({
+    }).flake.lib.core.mkNixosOutput ({
       name = "channel-test";
       inherit system;
-      target = { host = "channel-test"; platform = "linux"; kind = "system"; };
+      modules = [ ({ channels, lib, ... }: {
+        options.channelProvenance = lib.mkOption { type = lib.types.str; };
+        config.channelProvenance = channels.${mainChannel.mainChannel or "unstable"}.hello.drvPath;
+      }) ];
     } // mainChannel);
   checks = {
     channelNames = builtins.attrNames shared.channels == names;
     defaultChannel = shared.pkgs.hello.drvPath == shared.channels.unstable.hello.drvPath;
     defaultConstructor =
-      (context (isolated "unstable") { }).pkgs.hello.drvPath
+      (output (isolated "unstable") { }).pkgs.hello.drvPath
       == shared.channels.unstable.hello.drvPath;
     selectionAndLaziness = builtins.all (name:
       let
         args = isolated name;
-        ctx = context args { mainChannel = name; };
+        selected = output args { mainChannel = name; };
       in
       builtins.attrNames args.channels == names
       && args.channels.${name}.config.allowUnfree
-      && ctx.pkgs.hello.drvPath == shared.channels.${name}.hello.drvPath
-      && ctx.specialArgs.channels.${name}.hello.drvPath == ctx.pkgs.hello.drvPath
+      && selected.pkgs.hello.drvPath == shared.channels.${name}.hello.drvPath
+      && selected.config.channelProvenance == selected.pkgs.hello.drvPath
     ) names;
   };
 in

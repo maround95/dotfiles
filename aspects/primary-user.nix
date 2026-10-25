@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.generic.primary-user = { lib, ... }: {
+  flake.modules.nixos.primary-user = { config, lib, ... }: {
     options.custom.primaryUser = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -12,9 +12,6 @@
       default = [ ];
       description = "Supplementary groups requested for the primary interactive user.";
     };
-  };
-
-  flake.modules.nixos.primary-user = { config, lib, ... }: {
     config = lib.mkIf (config.custom.primaryUser != null) {
       users.users.${config.custom.primaryUser}.extraGroups =
         lib.unique config.custom.primaryUserExtraGroups;

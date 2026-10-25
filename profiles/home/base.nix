@@ -1,9 +1,5 @@
 { config, lib, pkgs, ... }:
 {
-  imports = [
-    ./user.nix
-  ];
-
   options = {
     dotfiles = lib.mkOption {
       type = lib.types.path;

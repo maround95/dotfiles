@@ -1,185 +1,58 @@
+{ inputs, lib, config, withSystem, ... }:
+let
+  secretsModulesFor = config.flake.lib.core.secretsModulesFor;
+  specialArgs = channels: outputName: { inherit inputs channels outputName; };
+in
 {
-  inputs,
-  lib,
-  config,
-  withSystem,
-  ...
-}:
-{
-  flake.lib.core.mkOutputContext =
-    {
-      name,
-      system,
-      mainChannel ? "unstable",
-      target,
-    }:
-    withSystem system (
-      {
-        channels,
-        ...
-      }:
-      let
-        flakeLib = config.flake.lib;
-        flakeModules = config.flake.modules;
-        pkgs = channels.${mainChannel};
-        targetFacts = flakeLib.core.mkTargetFacts (target // { inherit system; });
-      in
-      {
-        inherit
-          flakeLib
-          flakeModules
-          channels
-          pkgs
-          targetFacts
-          ;
+  flake.lib.core = {
+    mkNixosOutput = { name, system, mainChannel ? "unstable", modules ? [ ] }:
+      withSystem system ({ channels, ... }:
+        inputs.nixpkgs.lib.nixosSystem {
+          inherit system;
+          pkgs = channels.${mainChannel};
+          specialArgs = specialArgs channels name;
+          modules = modules ++ secretsModulesFor {
+            family = "nixos";
+            inherit system;
+            outputName = name;
+          };
+        });
 
-        specialArgs = {
-          inherit
-            inputs
-            flakeModules
-            flakeLib
-            channels
-            ;
-        };
-
-        targetModules = [
-          config.flake.modules.generic.target
-          {
-            custom.target = targetFacts;
-          }
-        ];
-
-        secretsModulesFor =
-          args:
-          flakeLib.core.secretsModulesFor (
-            {
+    mkDarwinOutput = { name, system, mainChannel ? "unstable", modules ? [ ] }:
+      withSystem system ({ channels, ... }:
+        inputs.darwin.lib.darwinSystem {
+          inherit system;
+          specialArgs = specialArgs channels name;
+          modules = [ { nixpkgs.pkgs = channels.${mainChannel}; } ]
+            ++ modules ++ secretsModulesFor {
+              family = "darwin";
               inherit system;
               outputName = name;
-            }
-            // args
-          );
-      }
-    );
-
-  flake.lib.core.mkNixosOutput =
-    {
-      name,
-      system,
-      mainChannel ? "unstable",
-      target ? {
-        host = name;
-        platform = "linux";
-        kind = "system";
-      },
-      modules ? [ ],
-    }:
-    let
-      ctx = config.flake.lib.core.mkOutputContext {
-        inherit
-          name
-          system
-          mainChannel
-          target
-          ;
-      };
-    in
-    inputs.nixpkgs.lib.nixosSystem {
-      inherit system;
-      pkgs = ctx.pkgs;
-      specialArgs = ctx.specialArgs;
-      modules =
-        ctx.targetModules
-        ++ modules
-        ++ ctx.secretsModulesFor {
-          family = "nixos";
-        };
-    };
-
-  flake.lib.core.mkDarwinOutput =
-    {
-      name,
-      system,
-      mainChannel ? "unstable",
-      target ? {
-        host = name;
-        platform = "darwin";
-        kind = "system";
-      },
-      modules ? [ ],
-    }:
-    let
-      ctx = config.flake.lib.core.mkOutputContext {
-        inherit
-          name
-          system
-          mainChannel
-          target
-          ;
-      };
-    in
-    inputs.darwin.lib.darwinSystem {
-      inherit system;
-      specialArgs = ctx.specialArgs;
-      modules =
-        ctx.targetModules
-        ++ [
-          {
-            # Reuse the same package set chosen by the output constructor,
-            # instead of letting nix-darwin import nixpkgs a second time.
-            nixpkgs.pkgs = ctx.pkgs;
-          }
-        ]
-        ++ modules
-        ++ ctx.secretsModulesFor {
-          family = "darwin";
-        };
-    };
-
-  flake.lib.core.mkHomeOutput =
-    {
-      name,
-      system,
-      user,
-      platform,
-      host ? null,
-      identity ? user,
-      homeDirectory ?
-        if builtins.match ".*-darwin" system != null then "/Users/${user}" else "/home/${user}",
-      mainChannel ? "unstable",
-      target ? {
-        inherit host platform;
-        kind = "home";
-      },
-      modules ? [ ],
-    }:
-    let
-      ctx = config.flake.lib.core.mkOutputContext {
-        inherit
-          name
-          system
-          mainChannel
-          target
-          ;
-      };
-    in
-    inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = ctx.pkgs;
-      extraSpecialArgs = ctx.specialArgs;
-      modules =
-        ctx.targetModules
-        ++ [
-          {
-            custom.home.identity = lib.mkDefault identity;
-            custom.home.user = {
-              name = lib.mkDefault user;
-              homeDirectory = lib.mkDefault homeDirectory;
             };
-          }
-        ]
-        ++ modules
-        ++ ctx.secretsModulesFor {
-          family = "home";
-          inherit user;
-        };
-    };
+        });
+
+    mkHomeOutput =
+      { name, system, user, mainChannel ? "unstable", modules ? [ ]
+      , homeDirectory ? null
+      }:
+      withSystem system ({ channels, ... }:
+        let pkgs = channels.${mainChannel};
+        in inputs.home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          extraSpecialArgs = specialArgs channels name;
+          modules = [ {
+            home.username = lib.mkDefault user;
+            home.homeDirectory = lib.mkDefault (
+              if homeDirectory != null then homeDirectory
+              else if user == "root" then "/root"
+              else if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}"
+              else "/home/${user}"
+            );
+          } ] ++ modules ++ secretsModulesFor {
+            family = "home";
+            inherit system user;
+            outputName = name;
+          };
+        });
+  };
 }

@@ -1,58 +1,42 @@
 { inputs, config, ... }:
 let
-  flakeConfig = config;
-
-  extraSpecialArgsFor = channels: {
-    inherit inputs channels;
-    flakeModules = flakeConfig.flake.modules;
-    flakeLib = flakeConfig.flake.lib;
-  };
-
-  embeddedUserHomes = { config, lib, ... }:
-  let
-    isDarwin = config.custom.lib.target.isDarwin or false;
-
-    homeFor = user:
-      if user == "root" then "/root"
-      else if isDarwin then "/Users/${user}"
-      else "/home/${user}";
-  in
-  {
-    # Home Manager's NixOS/Darwin integration derives HM defaults from
-    # users.users.<name>.home. Some platforms leave that value null by
-    # default, which makes HM emit an invalid home.homeDirectory = null.
-    # Provide a generic system-side default for every embedded HM user, while
-    # still allowing hosts to override users.users.<name>.home normally.
+  secretsModulesFor = config.flake.lib.core.secretsModulesFor;
+  embedded = { config, lib, pkgs, channels, outputName, ... }: {
+    # Keep the system account authoritative, including nonstandard homes.
     users.users = lib.mapAttrs (user: _: {
-      home = lib.mkDefault (homeFor user);
+      home = lib.mkDefault (
+        if user == "root" then "/root"
+        else if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}"
+        else "/home/${user}"
+      );
     }) config.home-manager.users;
-  };
 
+    home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
+      extraSpecialArgs = { inherit inputs channels outputName; };
+      sharedModules = [
+        # `name` is a config-time _module.args value, so cannot select imports.
+        # The native submodule prefix carries the HM attribute key at import time.
+        ({ _prefix, ... }: {
+          imports = secretsModulesFor {
+            family = "home";
+            system = pkgs.stdenv.hostPlatform.system;
+            inherit outputName;
+            user = if _prefix == [ ] then null else lib.last _prefix;
+          };
+        })
+      ];
+    };
+  };
 in
 {
-  flake.modules.nixos.homeManager = { channels, ... }: {
-    imports = [
-      inputs.home-manager.nixosModules.home-manager
-      embeddedUserHomes
-    ];
-
-    home-manager = {
-      useGlobalPkgs = true;
-      useUserPackages = true;
-      extraSpecialArgs = extraSpecialArgsFor channels;
-    };
-  };
-
-  flake.modules.darwin.homeManager = { channels, ... }: {
-    imports = [
-      inputs.home-manager.darwinModules.home-manager
-      embeddedUserHomes
-    ];
-
-    home-manager = {
-      useGlobalPkgs = true;
-      useUserPackages = true;
-      extraSpecialArgs = extraSpecialArgsFor channels;
-    };
-  };
+  flake.modules.nixos.homeManager.imports = [
+    inputs.home-manager.nixosModules.home-manager
+    embedded
+  ];
+  flake.modules.darwin.homeManager.imports = [
+    inputs.home-manager.darwinModules.home-manager
+    embedded
+  ];
 }

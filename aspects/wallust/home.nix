@@ -1,8 +1,8 @@
+flakeModules:
 {
   lib,
   pkgs,
   config,
-  flakeModules,
   ...
 }:
 let
@@ -22,6 +22,7 @@ let
   waybar = config.custom.desktop.shellTargets.waybar != [ ];
 in
 {
+  key = toString ./home.nix;
   imports = [
     flakeModules.homeManager.desktop-shell
     flakeModules.homeManager.theme

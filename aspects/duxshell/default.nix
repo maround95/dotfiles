@@ -1,4 +1,7 @@
-{ lib, ... }:
+{ lib, config, inputs, ... }:
+let
+  flakeModules = config.flake.modules;
+in
 {
   perSystem = { pkgs, channels, ... }: {
     packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -9,7 +12,6 @@
   flake.modules.nixos.duxshell =
     {
       config,
-      flakeModules,
       lib,
       ...
     }:
@@ -31,8 +33,6 @@
   flake.modules.homeManager.duxshell =
     {
       config,
-      flakeModules,
-      inputs,
       lib,
       pkgs,
       channels,
@@ -50,7 +50,7 @@
       imports = [
         flakeModules.homeManager.desktop-shell
         inputs.duxshell.homeModules.default
-        ./wallust.nix
+        (import ./wallust.nix { inherit flakeModules inputs; })
       ];
 
       options.custom.duxshell = {

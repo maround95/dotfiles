@@ -1,5 +1,7 @@
-{ flakeModules, ... }:
+flakeModules:
+{ ... }:
 {
+  key = toString ./desktop-apps.nix;
   imports = [
     flakeModules.homeManager.desktop-shell
     flakeModules.homeManager.duxshell
