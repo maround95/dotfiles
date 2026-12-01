@@ -1,12 +1,12 @@
 { ... }:
 {
-  flake.modules.homeManager.aerospace = { pkgs, ... }: {
-    home.packages = with pkgs; [
-      aerospace
-    ];
-
+  flake.modules.homeManager.aerospace = { inputs, pkgs, ... }:
+  let
+    aerospace = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.aerospace_monitor_fix;
+  in {
     programs.aerospace = {
       enable = true;
+      package = aerospace;
 
       settings = {
         exec.inherit-env-vars = true;
@@ -18,7 +18,7 @@
         };
 
         on-focus-changed = [
-          "exec-and-forget ${pkgs.aerospace}/bin/aerospace move-mouse window-lazy-center || ${pkgs.aerospace}/bin/aerospace move-mouse monitor-lazy-center"
+          "exec-and-forget ${aerospace}/bin/aerospace move-mouse window-lazy-center || ${aerospace}/bin/aerospace move-mouse monitor-lazy-center"
         ];
 
         mode.main.binding = {

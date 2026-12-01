@@ -48,6 +48,7 @@
   };
 
   services.usbmuxd.enable = true;
+  services.cloudflare-warp.enable = false;
 
   environment.systemPackages = with pkgs; [
     libimobiledevice

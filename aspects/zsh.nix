@@ -57,13 +57,6 @@
           ll = "ls -la";
           rm = "rm -I";
           info = "info --vi-keys";
-
-          # Git aliases
-          gs = "git status";
-          gf = "git fetch";
-          gfa = "git fetch --all";
-          gp = "git pull";
-          gP = "git push";
         };
 
         history = {

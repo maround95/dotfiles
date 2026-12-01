@@ -14,7 +14,6 @@
       file
       fd
       fzf
-      glances
       glibc
       htop
       hwinfo
@@ -33,6 +32,7 @@
       psmisc
       ripgrep
       rsync
+      socat
       tldr
       tmux
       traceroute
@@ -45,28 +45,31 @@
   };
 
   flake.modules.homeManager.misc-tools = { lib, pkgs, ... }: {
-    home.packages = with pkgs; [
-      android-tools
-      aria2
-      bash
-      bat
-      btop
-      fastfetch
-      file
-      fd
-      fzf
-      glances
-      jq
-      nmap
-      parallel
-      ripgrep
-      rsync
-      tldr
-      tmux
-      unzip
-      wget
-      yt-dlp
-      zip
-    ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.traceroute ];
+    home.packages =
+      with pkgs;
+      [
+        android-tools
+        aria2
+        bash
+        bat
+        btop
+        fastfetch
+        file
+        fd
+        fzf
+        jq
+        nmap
+        parallel
+        ripgrep
+        rsync
+        socat
+        tldr
+        tmux
+        unzip
+        wget
+        yt-dlp
+        zip
+      ]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.traceroute ];
   };
 }

@@ -1,19 +1,41 @@
 { ... }:
 {
   flake.modules.homeManager.firefox =
-    { inputs, pkgs, config, ... }:
+    { inputs, pkgs, config, channels, ... }:
     let
       system = pkgs.stdenv.hostPlatform.system;
       betterfox = inputs.self.packages.${system}.betterfox;
       firefox-csshacks = inputs.self.packages.${system}.firefox-csshacks;
       firefox-addons = inputs.firefox-addons.packages.${system};
+      firefoxNightly =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          (pkgs.extend inputs.firefox-darwin.overlay).firefox-nightly-bin
+        else
+          pkgs.firefox;
+      firefoxStable =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          (pkgs.extend inputs.firefox-darwin.overlay).firefox-bin
+        else
+          pkgs.firefox;
+      firefoxUnstableSmall = channels.unstable-small.firefox-bin;
     in
     {
       xdg.configFile."custom/vimium-c.json".source = ./vimium-c.json;
 
       programs.firefox = {
         enable = true;
-        configPath = "${config.xdg.configHome}/mozilla/firefox";
+        package = firefoxStable;
+        # configPath =
+        #   if pkgs.stdenv.hostPlatform.isDarwin then
+        #     "Library/Application Support/org.nixos.firefox"
+        #   else
+        #     "${config.xdg.configHome}/mozilla/firefox";
+
+        configPath =
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            "Library/Application Support/Firefox"
+          else
+            "${config.xdg.configHome}/mozilla/firefox";
         policies = {
           SearchEngines = {
             Default = "ddg";

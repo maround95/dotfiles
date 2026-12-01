@@ -21,6 +21,10 @@
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    firefox-darwin = {
+      url = "github:bandithedoge/nixpkgs-firefox-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     hyprland = {
       url = "github:hyprwm/Hyprland/76edafffc68951a66b094806659ac4823e22c624";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -42,7 +46,7 @@
       url = "github:maround95/nvim-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    workmux.url = "github:raine/workmux/16c9ecb5da576d68d93946a430dd471b7405a60d";
+    workmux.url = "github:raine/workmux/v0.1.285";
 
     # Optional native flake-parts contributions; older stubs are a no-op.
     secrets = {

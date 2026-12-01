@@ -19,6 +19,14 @@
       };
     };
 
+    config.programs.delta = {
+      enable = true;
+      enableGitIntegration = true;
+      options = {
+        navigate = true;
+      };
+    };
+
     config.programs.git = {
       enable = true;
       settings = {
@@ -27,14 +35,43 @@
         push.autoSetupRemote = true;
         core.whitespace = "trailing-space,space-before-tab";
         stash.showUntrackedFiles = "all";
-        user.name = config.custom.identity.name;
+        user = {
+          name = config.custom.identity.name;
+        } // lib.optionalAttrs (config.custom.identity.email != null) {
+          email = config.custom.identity.email;
+        };
+        merge.conflictStyle = "zdiff3";
+        # pager.log = false;
       };
-    }
-    // lib.optionalAttrs (config.custom.identity.email != null) {
-      userEmail = config.custom.identity.email;
     };
 
-    config.programs.zsh.shellAliases.fix-worktree-fetch =
-      ''git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"'';
+    config.programs.zsh.shellAliases = {
+      fix-worktree-fetch = ''git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"'';
+      gs = "git status";
+      gsol = "git status --oneline";
+      gf = "git fetch";
+      gfa = "git fetch --all";
+      gp = "git pull";
+      gP = "git push";
+      gPf = "git push --force";
+      gco = "git checkout";
+
+      gwl = "git worktree list";
+
+      gl = "git log";
+      glol = "git log --oneline";
+
+      gap = "git apply";
+      gapc = "git apply --check";
+      gapr = "git apply -R";
+
+      gra = "git rebase --abort";
+      grc = "git rebase --continue";
+      grcnh = "git -c core.hooksPath=/dev/null rebase --continue";
+
+      gcp = "git cherry-pick";
+      gcpa = "git cherry-pick --abort";
+      gcpc = "git cherry-pick --continue";
+    };
   };
 }

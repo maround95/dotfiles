@@ -26,7 +26,7 @@
     };
 
   flake.modules.nixos.boot-systemd-initrd = { ... }: {
-    boot.initrd.systemd.enable = true;
+    # boot.initrd.systemd.enable = true; # removed, is now default
   };
 
   flake.modules.nixos.boot-secureboot = { inputs, lib, pkgs, config, ... }: {

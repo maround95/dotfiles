@@ -9,11 +9,18 @@ waybar: system tray
 waybar: asusctl profile
 waybar: blueman, nmtui, pavucontrol - make floating too
 misc: poppler-utils
+misc: epoch
 enable zram
 ripgrep
 ideavimrc
 no watch on darwin
 ssh-agent
+kanata: mcap -> only esc
+vimium-c: no import, file access by default
+firefox: new-tab start for vimium
+zoxide: zsh binding for query
+add mvim-scrollback declaratively
+zsh alias/fun: history search -> open file at entry
 nix-registry
 nh?
 
@@ -34,9 +41,15 @@ mvim: filename in lualine relative to root
 mvim: pin buffers
 mvim: Use new Undotree, wait for 0.12
 mvim: dap session indicator
+mvim: vim.g.mkdp_auto_close = 0
+mvim: markdown preview fork
+mvim: nix adds - to w jump
+mvim: treesitter based folds - vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 mvim: diffview-plus vs codediff.nvim
 hypr-monitors shortcut
 tmux float resize or resize in general
 
 darwin: iterm2 vs ghostty
 darwin: investigate why nix is slower on darwin
+darwin: show/hide dock shortcut disable
+darwin: ~/raycast-scripts/clear-notifications.sh
