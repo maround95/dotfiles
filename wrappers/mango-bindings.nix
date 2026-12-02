@@ -69,6 +69,12 @@ in
   config.settings = {
     trackpad_natural_scrolling = 1;
 
+    # 1 permits requested/per-window tearing; 2 forces it for all fullscreen apps.
+    allow_tearing = 1;
+    window_rule = [
+      "app_id:^steam_app_1778820$,title:^TEKKEN™8[[:space:]]*$,force_tearing:1,vrr_only_fullscreen:1"
+    ];
+
     # Three-finger swipes leave two-finger scrolling untouched.
     gesturebind = [
       "NONE,left,3,viewtoright"
