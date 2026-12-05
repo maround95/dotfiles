@@ -19,7 +19,7 @@ let
   regular = evaluate [ modules.boot-systemd-boot ];
   secure = evaluate [ modules.boot-secureboot ];
   combined = evaluate [ modules.boot-systemd-boot modules.boot-secureboot ];
-  shared = evaluate [ ../aspects/boot/systemd-boot-settings.nix ];
+  shared = evaluate [ ../aspects/system/boot/systemd-boot-settings.nix ];
   settings = evaluated: evaluated.config.custom.system.boot.systemd-boot.settings;
   defaults = {
     timeout = 7;

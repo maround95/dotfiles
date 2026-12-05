@@ -53,7 +53,7 @@ let
     }).home-manager.users.maroun;
   layout =
     mode:
-    import ../aspects/duxshell/settings.nix {
+    import ../aspects/desktops/duxshell/duxshell-settings.nix {
       cfg = home.custom.duxshell // {
         layout = mode;
       };

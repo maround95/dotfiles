@@ -1,10 +1,10 @@
 {
   imports = [
-    ./ares
-    ./lyra
-    ./nova
-    ./vega
-    ./zeus
+    ./ares.nix
+    ./lyra.nix
+    ./nova.nix
+    ./vega.nix
+    ./zeus.nix
 
     ./packages
   ];

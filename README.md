@@ -11,7 +11,112 @@ The architecture is `outputs -> profiles -> aspects`:
   thin output constructors.
 
 Directories are not auto-discovered. Companion files live alongside their
-aspect's `default.nix`; single-file aspects stay single files.
+aspect's entry point; single-file aspects stay single files.
+
+## Finding configuration
+
+Profiles stay separate from implementations. Both class definitions of a desktop
+profile live together, but selecting the NixOS profile still does **not** select
+its Home Manager counterpart.
+
+```text
+profiles/
+  desktops/desktop-{hyprland,mango}.nix   # paired NixOS and HM import lists
+  desktops/desktop-{apps,darwin}.nix
+  development/development.nix            # Podman and Docker variants
+  shell/shell-{maroun,root}.nix
+  base/{nixos-common,nixos-laptop,home-base,home-wsl}.nix
+aspects/
+  desktops/{hyprland,mango}/             # implementations, wrappers, bindings
+  desktops/{desktop-shell,desktop-default-session,duxshell,waybar}/
+  desktop-apps/                         # app-named files and asset directories
+  appearance/                          # fonts, theme, Wallust
+  shell/                               # shells, mvim, Yazi, tmux, workmux
+  system/                              # Nix, boot, accounts, shared contracts
+  hardware/                            # input, audio, Bluetooth, device fixes
+  network/                             # networking, discovery, SSH
+  development/                         # containers, virtualization, Ollama
+outputs/
+  {ares,lyra,nova,vega,zeus}.nix        # complete inline system + user choices
+  <host>/<host>-overrides.nix         # system settings and accounts
+  <host>/<host>-<user>-overrides.nix  # user settings, only when needed
+  <host>/<host>-disks.nix              # NixOS only
+  <host>/<hardware>/                  # literal hardware implementations
+```
+
+Examples:
+
+| Question | File |
+| --- | --- |
+| What does the Mango desktop include? | `profiles/desktops/desktop-mango.nix` |
+| What does Nova select, including every user? | `outputs/nova.nix` |
+| Which shell provider does Nova use? | `outputs/nova/nova-overrides.nix` |
+| What are Nova Maroun's home overrides? | `outputs/nova/nova-maroun-overrides.nix` |
+| Where are Mango's module registrations? | `aspects/desktops/mango/mango.nix` |
+| Where are Hyprland's module registrations? | `aspects/desktops/hyprland/hyprland.nix` |
+| Mango package/version or session wrapper? | `aspects/desktops/mango/mango-wrapper.nix` |
+| Mango keybindings? | `aspects/desktops/mango/mango-bindings.nix` |
+| Hyprland window/workspace bindings? | `aspects/desktops/hyprland/hyprland-bindings.nix` |
+| Hyprland launcher, clipboard, media bindings? | `aspects/desktops/hyprland/hyprland-app-bindings.nix` |
+| KDE Connect system and user integration? | `aspects/desktop-apps/kdeconnect.nix` |
+| Logitech G502 receiver sleep fix? | `aspects/hardware/logitech-g502-wakeup.nix` |
+
+Use full-path filename search from the repo root: mvim `Space f f` (or
+`Space f g` for tracked files); Yazi `z` for fuzzy jumping or `s` for filename
+search via fd. Feature-qualified implementation basenames also work in pickers
+that emphasize only filenames. Mango and Hyprland have feature-named registry
+entry points, so filename search and module-definition jumps reach the same
+recognizable file. Other directories retain `default.nix` entry points.
+Plain downstream files hold substantial implementations and shared declarations.
+Registry names remain independent of file paths; use those names for reusable
+aspects and profiles so public/private contributions continue to merge.
+
+Open an output to see its complete authored system and user composition inline.
+Profiles are the only shared composition boundary: follow them to inspect a
+reusable selection, or follow aspects to inspect implementation. System and user
+profile/aspect imports, hostname, and state versions stay inline. System settings
+and accounts live in `<host>-overrides.nix`; home settings live in
+`<host>-<user>-overrides.nix`, imported directly by that user. Overrides contain
+settings, not hidden composition. Do not create empty per-user override files.
+Hardware and disks remain visible literal imports.
+
+With `flake-nav.nvim` enabled in mvim, use `gd`/`gr` on registry imports. For
+example, `modules.homeManager.mango-apps` in `outputs/nova.nix` leads to
+`aspects/desktops/mango/mango.nix`; its `./mango-home.nix` import leads to the
+implementation. References include both the inline output and
+`profiles/desktops/desktop-mango.nix`. Use `:FlakeNav info` to inspect the index
+and `:FlakeNav reindex` to refresh it after layout changes. The plugin complements
+nixd's evaluated option schemas; it does not replace nixd or require another
+composition layer. Editor packaging/activation remains owned by `~/.nvim-maroun`;
+this change does not update the `nvim-maroun` lock.
+
+### Host-aware nixd
+
+The editor configuration is owned by `~/.nvim-maroun`, not this flake. This
+flake already exports debug options (`debug = true`). For a matched host,
+nixd can use `host.options`, `host.pkgs`, `debug.options`, and
+`allSystems.${host.pkgs.stdenv.hostPlatform.system}.options`.
+
+The locked nixpkgs also exposes the **actual embedded user's** option schema:
+
+```nix
+let
+  flake = builtins.getFlake "/absolute/path/to/this/worktree";
+  host = flake.nixosConfigurations.nova; # or darwinConfigurations.<host>
+  users = host.pkgs.lib.modules.mapAttrsOfSubmodule
+    (_name: { opt, ... }: opt)
+    host.options.home-manager.users;
+in
+  users.maroun
+```
+
+Generic `home-manager.users.type.getSubOptions []` misses user-specific custom
+options. This repository does not currently export standalone
+`homeConfigurations`. Option completion does not make registry references such
+as `home.mango-apps` reliable implementation jumps; nested downstream definitions
+inside `flake.modules` also have limitations. Path-backed downstream modules
+provide a better option-editing context. Evaluated declarations can point into
+the Nix store rather than the editable checkout.
 
 ## Registry and module arguments
 
@@ -41,20 +146,18 @@ in {
 
 Pure downstream implementations remain path-backed where useful, especially
 shared option declarations that must deduplicate across repeated imports. For
-example, Wallust composition captures its dependencies outside `home.nix`, while
+example, Wallust composition captures its dependencies outside `wallust-home.nix`, while
 the implementation and its option declarations remain in that imported file.
 Simple aspects keep nested family definitions in one file. Waybar retains a
-path-backed `home.nix` for its shared option declarations; Dux's repeated HM
-implementation likewise lives in `aspects/duxshell/home.nix`. Nova composes the
+path-backed `waybar-home.nix` for its shared option declarations; Dux's repeated HM
+implementation likewise lives in `aspects/desktops/duxshell/duxshell-home.nix`. Nova composes the
 full Hyprland profile plus `mango-apps`, rather than importing two full profiles
 that would repeat the common app collection.
 
-Concrete composition nodes are `flake.modules.nixos.{ares,nova,vega,zeus}` and
-`flake.modules.darwin.lyra`. Host-specific HM nodes use `<host>-<user>` names:
-`ares-maroun`, `ares-root`, `nova-maroun`, `nova-root`, `vega-maroun`, `vega-root`,
-`zeus-maroun`, `zeus-root`, and `lyra-mdeeb` under `flake.modules.homeManager`.
-Public and private definitions of the same node are combined by the native
-deferred-module registry into an imports list.
+Concrete host/user composition is not exported through `flake.modules`.
+Public and private definitions of the same reusable aspect or profile are still
+combined by the native deferred-module registry into an imports list. Private
+host/user contributions use explicit optional input exports (see below).
 
 ## Channels and constructors
 
@@ -73,12 +176,24 @@ Each takes `system`, optional `mainChannel` (default `"unstable"`), and explicit
 arguments, then call the upstream constructor. They know nothing about private
 configuration; there is no output-name/homes routing API or universal dispatcher.
 
-Concrete outputs evaluate their named node, for example:
+Concrete outputs contain their modules directly, for example:
 
 ```nix
 flake.nixosConfigurations.nova = config.flake.lib.core.mkNixosOutput {
   system = "x86_64-linux";
-  modules = [ config.flake.modules.nixos.nova ];
+  modules = [
+    {
+      imports = [
+        modules.nixos.profile-common
+        modules.nixos.homeManager
+        ./nova/nova-overrides.nix
+        # Other explicit profiles, aspects, hardware, and private imports...
+      ];
+      networking.hostName = "nova";
+      system.stateVersion = "26.11";
+      # Every user's composition stays here; accounts/settings are in overrides.
+    }
+  ];
 };
 ```
 
@@ -89,44 +204,52 @@ WSL is simply the explicit `profile-wsl` HM profile importing `wslu`.
 
 ## Identity and embedded Home Manager
 
-Output attribute names and module node names do not set host/account identity.
+Output attribute names and module names do not set host/account identity.
 Systems own `networking.hostName` and `users.users`; HM owns `home.username`
 and `home.homeDirectory`. Use `pkgs.stdenv.hostPlatform` for platform facts.
 There is no separate target/persona model or custom helper library.
 
-Each named host module explicitly imports the `homeManager` integration and
-attaches named user modules. In `outputs/nova/nixos.nix`, the outer module captures
-`modules = config.flake.modules`, then registers composition like:
+Each output explicitly imports the `homeManager` integration and contains every
+user's composition. In `outputs/nova.nix`, the outer module captures
+`modules = config.flake.modules`; inside the constructor's system module:
 
 ```nix
-flake.modules.nixos.nova = {
-  imports = [
-    modules.nixos.homeManager
-    # Explicit public profiles and host-local files...
-    ./local.nix
-  ];
-  home-manager.users = {
-    maroun.imports = [ modules.homeManager.nova-maroun ];
-    root.imports = [ modules.homeManager.nova-root ];
+home-manager.users = {
+  maroun = {
+    imports = [
+      modules.homeManager.profile-shell-maroun
+      modules.homeManager.profile-desktop-hyprland
+      modules.homeManager.mango-apps
+      modules.homeManager.sops
+      ./nova/nova-maroun-overrides.nix
+      (inputs.secrets.homeManagerModules.nova-maroun or { })
+    ];
+    home.stateVersion = "26.11";
+  };
+  root = {
+    imports = [
+      modules.homeManager.profile-shell-root
+      (inputs.secrets.homeManagerModules.nova-root or { })
+    ];
+    home.stateVersion = "26.11";
   };
 };
 ```
 
-User composition files such as `outputs/nova/home/root.nix` register their named
-HM nodes with explicit profiles, state versions, and overrides. System account
-declarations stay in `outputs/nova/local.nix`.
+System account declarations are in `outputs/nova/nova-overrides.nix`.
+Maroun's Dux layout/theming settings are in
+`outputs/nova/nova-maroun-overrides.nix`; root has no settings-only override file.
 Other system modules can still contribute to those same HM users through normal
 native module merging. Outputs without HM simply omit the integration and user
 composition. No user key or output identity is rediscovered during evaluation.
 
-`aspects/home-manager.nix` owns upstream HM integration, shared `inputs`,
+`aspects/system/home-manager.nix` owns upstream HM integration, shared `inputs`,
 `channels`, and the centralized system account-home fallback.
 Explicit nonstandard account homes remain authoritative. Direct path imports
 preserve native module deduplication without currying or manual module keys.
 
 Hardware and disks remain host-local, for example
-`outputs/ares/disko_config.nix`, `outputs/ares/l5p-16ach6h/`, and
-`outputs/ares/local.nix`.
+`outputs/ares/ares-disks.nix` and `outputs/ares/l5p-16ach6h/`.
 
 ## Optional secrets
 
@@ -138,16 +261,21 @@ imported alongside this repository's architecture modules:
 ```
 
 An absent export, including the currently locked older remote stub, is a safe
-no-op. A private flake exports native contributions, for example:
+no-op. A private flake extends shared profiles through that module and exports
+host/user implementations directly:
 
 ```nix
-flakeModules.default = {
-  flake.modules = {
-    nixos.profile-common = ./nixos/common.nix;
-    nixos.nova = ./nixos/nova.nix;
-    homeManager.profile-base = ./home/common.nix;
-    homeManager.nova-root = ./home/nova-root.nix;
+outputs = inputs: {
+  flakeModules.default = {
+    flake.modules = {
+      nixos.profile-common = ./nixos/common.nix;
+      homeManager.profile-base = ./home/common.nix;
+    };
   };
+  nixosModules.nova = ./nixos/nova.nix;
+  darwinModules.lyra = ./darwin/lyra.nix;
+  homeManagerModules.nova-root = ./home/nova-root.nix;
+  homeManagerModules.lyra-mdeeb = ./home/lyra-mdeeb.nix;
 };
 ```
 
@@ -157,18 +285,33 @@ native modules using native platform facts. Normal module priorities and merging
 apply; there is no automatic specificity order. Do not import a node into itself
 or read evaluated outputs to construct imports.
 
-**Inheritance changes:** importing a named host or user node inherits both its
-public and private contributions, even from an output with a different label.
-There is no constructor-name routing boundary. Extend a shared profile for shared
-behavior, or a specific host/user node for behavior owned by that composition.
+Every optional private import is visible at its use site:
+`inputs.secrets.nixosModules.<host>`, `darwinModules.<host>`, or
+`homeManagerModules.<host>-<user>`, each with `or { }`. System modules may still
+contribute directly to embedded HM users through normal native merging.
+
+**Migration from named host/user nodes:** move private
+`flake.modules.nixos.<host>` contributions to `nixosModules.<host>`,
+`flake.modules.darwin.lyra` to `darwinModules.lyra`, and host-specific
+`flake.modules.homeManager.<host>-<user>` contributions to
+`homeManagerModules.<host>-<user>`. Leave shared profile contributions unchanged.
+Outputs reject the removed registry names with a migration message rather than
+silently dropping private settings.
+
+Consumers that previously imported public host/user registry nodes must also
+migrate: extract reusable selections into `profiles/`, or use the evaluated
+output's native `extendModules { modules = [ ... ]; }` for a whole-system
+variant. Private input exports contain only private additions, not the public
+host graph. There are deliberately no compatibility composition aliases.
 
 Private downstream modules receive native arguments plus `inputs` and `channels`,
 just like public modules. Private composition captures `config.flake.modules` in
 the outer flake-parts module rather than requesting a downstream registry argument.
-The actual private repo was unavailable; consumers must migrate the old
-`modules.secrets` exports to
-`flakeModules.default` contributions. The separately maintained template is not
-a new input or gitlink, and no remote input or lock update is required here.
+The actual private repo was unavailable; the synthetic extension suite verifies
+the new contract, optional exports, native overrides, host isolation, and rejection
+of all removed host/user registry names. Older `modules.secrets` exports must also
+migrate to the native exports above. No remote input or lock update is required
+here, and no separately maintained private template is modified.
 
 ## Desktop shell providers
 
@@ -250,8 +393,8 @@ greeter, preferred compositor, or idle/lid/suspend policy.
 
 Aspects import the contracts they consume; hosts and broad profiles need not
 pre-import them. The path-backed NixOS modules are
-`aspects/primary-user/nixos.nix` and
-`aspects/desktop-default-session/nixos.nix`. Their sibling `default.nix` files
+`aspects/system/primary-user/nixos.nix` and
+`aspects/desktops/desktop-default-session/nixos.nix`. Their sibling `default.nix` files
 register `flake.modules.nixos.primary-user` and
 `flake.modules.nixos.desktop-default-session`. Repeated imports deduplicate
 natively by module path.
@@ -270,7 +413,7 @@ greetd consumes the latter.
 ## Shared boot settings
 
 Regular systemd-boot and Lanzaboote integrations both import
-`aspects/boot/systemd-boot-settings.nix`. It declares
+`aspects/system/boot/systemd-boot-settings.nix`. It declares
 `custom.system.boot.systemd-boot.settings` with per-field defaults for timeout,
 console mode, editor, and default entry. The shared module alone enables neither
 bootloader. Native module merging handles individual overrides and whole-setting
@@ -283,12 +426,13 @@ secure-boot integration passes the same effective value to Lanzaboote.
 No builds, activations, or real private repo are needed:
 
 ```sh
-for suite in core channels extensions desktop-shell aspects boot-settings; do
+for suite in core channels extensions desktop-shell aspects boot-settings navigation; do
   nix eval --impure --json --no-write-lock-file --expr "import ./tests/$suite.nix { flake = builtins.getFlake (toString ./.); }"
 done
 ```
 
 These cover native accounts/platforms/assertions, channel selection/laziness,
 synthetic native public/private extension merging, desktop provider behavior,
-standalone aspect composition with shared contracts, and shared boot defaults
-and overrides.
+standalone aspect composition with shared contracts, shared boot defaults
+and overrides, and navigation/consolidation regressions (including the actual
+per-user embedded Home Manager schemas used by nixd).

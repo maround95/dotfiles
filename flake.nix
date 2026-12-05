@@ -78,7 +78,6 @@
         ./aspects
         ./profiles
         ./outputs
-        ./wrappers
         (inputs.secrets.flakeModules.default or { })
       ];
     };
