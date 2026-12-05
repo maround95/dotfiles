@@ -13,20 +13,27 @@ tmux display-message -p '' >/dev/null 2>&1 || {
 
 if [[ -z "$outer_session" ]]; then
   # Fallback: whatever session the client is on *right now* (usually outer)
-  outer_session="$(tmux display-message -p '#S')"
+  outer_session="$(tmux display-message -p '#{session_id}')"
 fi
 
-float_session="_float_${outer_session}"
+# Keep names for display and existing links; use IDs for tmux targets.
+if [[ "$outer_session" != \$* ]]; then
+  outer_session="=$outer_session:"
+fi
+outer_name="$(tmux display-message -p -t "$outer_session" '#{session_name}')"
+outer_session="$(tmux display-message -p -t "$outer_session" '#{session_id}')"
+float_name="_float_${outer_name}"
 
 # Ensure float session exists
-if ! tmux has-session -t "$float_session" 2>/dev/null; then
-  tmux new-session -d -s "$float_session" -c "$start_dir"
+if ! tmux has-session -t "=$float_name:" 2>/dev/null; then
+  tmux new-session -d -s "$float_name" -c "$start_dir"
 fi
+float_session="$(tmux display-message -p -t "=$float_name:" '#{session_id}')"
 
 # Session-scoped links
 tmux set-option -t "$float_session" @is_floating 1
-tmux set-option -t "$float_session" @outer_name "$outer_session"
-tmux set-option -t "$outer_session" @float_name "$float_session"
+tmux set-option -t "$float_session" @outer_name "$outer_name"
+tmux set-option -t "$outer_session" @float_name "$float_name"
 tmux set-option -t "$float_session" @outer_client "$outer_client"
 
 # Attach the popup client to the float session

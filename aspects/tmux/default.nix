@@ -94,7 +94,7 @@
 
           set -g status-left '#[fg=colour250]#S #[fg=colour244]#{s|^#{HOME}|~|:pane_current_path}'
           set -g status-left-length 25
-          set -g status-right '#(${tmuxTools}/bin/tmux-status-right #{client_width} #S)'
+          set -g status-right '#(${tmuxTools}/bin/tmux-status-right #{client_width} #{q:session_id})'
 
           # Disable mouse
           set -g mouse on
@@ -152,41 +152,35 @@
               tmux detach-client; \
             else \
               tmux display-popup -E -w 80% -h 80% \
-                "${tmuxTools}/bin/tmux-float #{pane_current_path} #S #{client_tty}"; \
+                ${tmuxTools}/bin/tmux-float #{q:pane_current_path} #{q:session_id} #{q:client_tty}; \
             fi \
           '
 
           # Move pane to new window in other session
           bind e run-shell ' \
-            pane=$(tmux display-message -p "#{pane_id}"); \
             if [ "$(tmux show-options -qv @is_floating)" = "1" ]; then \
-              outer=$(tmux show-options -qv @outer_name); \
-              if [ -n "$outer" ]; then \
-                tmux break-pane -d -s "$pane" -t "$outer:"; \
-              fi \
+              target=$(tmux show-options -qv @outer_name); \
             else \
-              float=$(tmux show-options -qv @float_name); \
-              if [ -n "$float" ]; then \
-                tmux break-pane -d -s "$pane" -t "$float:"; \
-              else \
+              target=$(tmux show-options -qv @float_name); \
+              if [ -z "$target" ]; then \
                 echo "No floating session. Open with C-b f first." >&2; \
               fi \
+            fi; \
+            if [ -n "$target" ]; then \
+              tmux break-pane -d -s #{q:pane_id} -t "=$target:"; \
             fi \
           '
 
           # Move pane to existing window (with picker)
           bind E run-shell ' \
-            pane=$(tmux display-message -p "#{pane_id}"); \
             if [ "$(tmux show-options -qv @is_floating)" = "1" ]; then \
-              outer=$(tmux show-options -qv @outer_name); \
-              if [ -n "$outer" ]; then \
-                tmux choose-tree -Zs -f "#{==:#{session_name},$outer}" "move-pane -s $pane -t \"%%\""; \
-              fi \
+              target=$(tmux show-options -qv @outer_name); \
             else \
-              float=$(tmux show-options -qv @float_name); \
-              if [ -n "$float" ]; then \
-                tmux choose-tree -Zs -f "#{==:#{session_name},$float}" "move-pane -s $pane -t \"%%\""; \
-              fi \
+              target=$(tmux show-options -qv @float_name); \
+            fi; \
+            if [ -n "$target" ]; then \
+              target=$(tmux display-message -p -t "=$target:" "##{session_id}") || exit; \
+              tmux choose-tree -Zs -f "##{==:##{session_id},$target}" "move-pane -s #{pane_id} -t \"%%\""; \
             fi \
           '
 
@@ -207,11 +201,11 @@
           bind w run-shell ' \
             if [ "$(tmux show-options -qv @is_floating)" = "1" ]; then \
               oc=$(tmux show-options -qv @outer_client); \
-              cwd=$(tmux display-message -p "#{pane_current_path}"); \
+              cwd=#{q:pane_current_path}; \
               tmux detach-client; \
               tmux display-popup -c "$oc" -d "$cwd" -E -w 90% -h 85% "${workmuxExe} dashboard"; \
             else \
-              tmux display-popup -d "#{pane_current_path}" -E -w 90% -h 85% "${workmuxExe} dashboard"; \
+              tmux display-popup -d #{q:pane_current_path} -E -w 90% -h 85% "${workmuxExe} dashboard"; \
             fi \
           '
 
@@ -219,20 +213,21 @@
           bind q run-shell ' \
             if [ "$(tmux show-options -qv @is_floating)" = "1" ]; then \
               oc=$(tmux show-options -qv @outer_client); \
-              cwd=$(tmux display-message -p "#{session_path}"); \
+              cwd=#{q:session_path}; \
               tmux detach-client; \
               tmux display-popup -c "$oc" -d "$cwd" -E -w 90% -h 85% "${workmuxExe} dashboard"; \
             else \
-              tmux display-popup -d "#{session_path}" -E -w 90% -h 85% "${workmuxExe} dashboard"; \
+              tmux display-popup -d #{q:session_path} -E -w 90% -h 85% "${workmuxExe} dashboard"; \
             fi \
           '
           bind -N "last-session " L run-shell ' \
             if [ "$(tmux show-options -qv @is_floating)" = "1" ]; then \
               outer="$(tmux show-options -qv @outer_name)"; \
+              oc=$(tmux show-options -qv @outer_client); \
               tmux detach-client; \
-              ${tmuxTools}/bin/tmux-attach-to-last-session "$outer" || true; \
+              ${tmuxTools}/bin/tmux-attach-to-last-session "$outer" "$oc" || true; \
             else \
-              ${tmuxTools}/bin/tmux-attach-to-last-session "#S" || true; \
+              ${tmuxTools}/bin/tmux-attach-to-last-session #{q:session_name} #{q:client_tty} || true; \
             fi \
           '
         '';

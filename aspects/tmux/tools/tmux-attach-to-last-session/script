@@ -2,6 +2,7 @@
 set -uo pipefail
 
 exclude="${1:-}"
+client="$2"
 
 target="$(
   tmux list-sessions -F '#{session_name}:#{session_last_attached}' |
@@ -20,4 +21,4 @@ if [[ -z "${target:-}" ]]; then
   exit 1
 fi
 
-tmux switch-client -t "$target"
+tmux switch-client -c "$client" -t "=$target:"
