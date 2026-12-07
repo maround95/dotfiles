@@ -37,6 +37,7 @@
           else
             "${config.xdg.configHome}/mozilla/firefox";
         policies = {
+          DisableAppUpdate = true;
           SearchEngines = {
             Default = "ddg";
           };
