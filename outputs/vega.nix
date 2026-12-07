@@ -24,7 +24,6 @@ in
             modules.nixos.homeManager
 
             modules.nixos.plasma
-            modules.nixos.sshd
 
             inputs.hardware.nixosModules.common-cpu-amd
             inputs.hardware.nixosModules.common-cpu-amd-pstate

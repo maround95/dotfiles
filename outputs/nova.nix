@@ -25,7 +25,6 @@ in
             modules.nixos.homeManager
 
             modules.nixos.steam
-            modules.nixos.sshd
             modules.nixos.plasma
             modules.nixos.sway
             modules.nixos.zram-swap

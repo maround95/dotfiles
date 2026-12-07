@@ -26,7 +26,6 @@ in
 
             modules.nixos.steam
             modules.nixos.ollama
-            modules.nixos.sshd
             modules.nixos.plasma
             modules.nixos.sway
 
