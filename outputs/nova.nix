@@ -4,15 +4,6 @@ let
 in
 {
   flake.nixosConfigurations.nova =
-    assert lib.assertMsg (
-      !(modules.nixos ? nova)
-      && !(modules.homeManager ? nova-maroun)
-      && !(modules.homeManager ? nova-root)
-    ) ''
-      Nova composition is inline in outputs/nova.nix.
-      Migrate private host/user contributions to secrets.nixosModules.nova and
-      secrets.homeManagerModules.nova-<user>; share public composition through profiles.
-    '';
     config.flake.lib.core.mkNixosOutput {
       system = "x86_64-linux";
       modules = [

@@ -3,9 +3,10 @@
 
   inputs = {
     nixpkgs.follows = "unstable";
-    stable.url = "github:NixOS/nixpkgs/nixos-24.11";
+    stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
+    nixpkgs-nova-kernel.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     nix-wrapper-modules = {
@@ -42,7 +43,7 @@
       url = "github:maround95/nvim-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    workmux.url = "github:raine/workmux/v0.1.285";
+    workmux.url = "github:raine/workmux/v0.1.286";
 
     # Optional native flake-parts contributions; older stubs are a no-op.
     secrets = {

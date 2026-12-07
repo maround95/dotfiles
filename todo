@@ -24,6 +24,10 @@ zsh alias/fun: history search -> open file at entry
 nix-registry
 nh?
 dux: add bluetooth
+remove waybar
+duxshell keybinds
+mango is not self-sufficient
+cleanup collector/duplication...
 
 tmux: set-clipboard on
 
@@ -47,6 +51,7 @@ mvim: markdown preview fork
 mvim: nix adds - to w jump
 mvim: treesitter based folds - vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 mvim: diffview-plus vs codediff.nvim
+mvim: cokeline moving between buffers disorienting
 hypr-monitors shortcut
 tmux float resize or resize in general
 

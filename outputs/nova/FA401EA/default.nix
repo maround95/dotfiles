@@ -1,6 +1,8 @@
 {
+  channels,
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -17,6 +19,22 @@
   ];
 
   boot.extraModulePackages = with config.boot.kernelPackages; [ ];
+  boot.kernelPackages = lib.mkForce channels.nixpkgs-nova-kernel.linuxPackages_latest;
+
+  boot.kernelPatches = [
+    {
+      name = "asus-wmi-tuf-rgb-masks";
+      patch = ./patches/0001-asus-wmi-tuf-rgb-masks.patch;
+    }
+    {
+      name = "asus-wmi-fa401-rgb-state";
+      patch = ./patches/0002-asus-wmi-fa401-rgb-state.patch;
+    }
+    {
+      name = "asus-wmi-fa401-s0ix-keyboard";
+      patch = ./patches/0003-asus-wmi-fa401-s0ix-keyboard.patch;
+    }
+  ];
 
   hardware = {
     amdgpu.initrd.enable = true;

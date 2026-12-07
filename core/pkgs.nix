@@ -4,6 +4,7 @@ let
     stable = inputs.stable;
     unstable = inputs.unstable;
     unstable-small = inputs.unstable-small;
+    nixpkgs-nova-kernel = inputs.nixpkgs-nova-kernel;
   };
 in
 {
