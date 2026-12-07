@@ -21,7 +21,7 @@ in
             modules.nixos.profile-common
             modules.nixos.profile-laptop
             modules.nixos.profile-development
-            modules.nixos.profile-desktop-hyprland
+            modules.nixos.profile-desktop-mango
             modules.nixos.homeManager
 
             modules.nixos.steam
@@ -44,7 +44,7 @@ in
             maroun = {
               imports = [
                 modules.homeManager.profile-shell-maroun
-                modules.homeManager.profile-desktop-hyprland
+                modules.homeManager.profile-desktop-mango
                 (inputs.secrets.homeManagerModules.ares-maroun or { })
               ];
               home.stateVersion = "24.11";

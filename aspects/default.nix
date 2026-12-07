@@ -44,21 +44,14 @@
 
     ./desktops/aerospace.nix
     ./desktops/wayland.nix
-    ./desktops/desktop-shell
+    ./desktops/xdg-portals.nix
     ./desktops/desktop-default-session
     ./desktops/duxshell
-    ./desktops/hyprland/hyprland.nix
     ./desktops/mango/mango.nix
     ./desktops/plasma.nix
     ./desktops/sway.nix
     ./desktops/greetd.nix
-    ./desktops/waybar
 
-    ./desktop-apps/dunst.nix
-    ./desktop-apps/awww.nix
-    ./desktop-apps/swayosd.nix
-    ./desktop-apps/rofi
-    ./desktop-apps/wlogout
     ./desktop-apps/flatpak.nix
     ./desktop-apps/kdeconnect.nix
     ./desktop-apps/playerctld.nix

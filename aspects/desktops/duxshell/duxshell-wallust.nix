@@ -7,7 +7,7 @@
 }:
 let
   cfg = config.custom.duxshell;
-  targets = config.custom.desktop.shellTargets.dms;
+  targets = [ "mango-session.target" ];
   cache = "${config.xdg.cacheHome}/wallust";
   staged = "${cache}/duxshell.generated.json";
   live = "${cache}/duxshell.json";
@@ -100,7 +100,7 @@ let
   };
 in
 {
-  config = lib.mkIf (targets != [ ] && cfg.theming == "wallust") {
+  config = lib.mkIf (cfg.theming == "wallust") {
     custom.duxshell.settings = {
       currentThemeName = lib.mkDefault "custom";
       customThemeFile = lib.mkDefault live;

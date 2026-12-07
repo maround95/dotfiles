@@ -1,7 +1,7 @@
 { config, inputs, lib, pkgs, channels, ... }:
 let
   cfg = config.custom.duxshell;
-  targets = config.custom.desktop.shellTargets.dms;
+  targets = [ "mango-session.target" ];
   package = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dux-shell;
   json = pkgs.formats.json { };
   settings = lib.recursiveUpdate (import ./duxshell-settings.nix { inherit cfg; }) cfg.settings;
@@ -59,7 +59,7 @@ in
     };
   };
 
-  config = lib.mkIf (targets != [ ]) {
+  config = {
     assertions = [
       {
         assertion = config.programs.dank-material-shell.package.outPath == package.outPath;
@@ -73,7 +73,7 @@ in
       quickshell.package = channels.unstable-small.quickshell;
       systemd = {
         enable = true;
-        target = builtins.head targets;
+        target = "mango-session.target";
       };
       enableDynamicTheming = false;
       enableCalendarEvents = false;

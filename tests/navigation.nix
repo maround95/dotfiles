@@ -15,7 +15,6 @@ let
     }).config;
   xdgHome = home [ flake.modules.homeManager.xdg-desktop ];
   kdeHome = home [ flake.modules.homeManager.kdeconnect ];
-  hyprlandHome = home [ flake.modules.homeManager.hyprland ];
   mangoSystem =
     (flake.lib.core.mkNixosOutput {
       system = "x86_64-linux";
@@ -60,15 +59,10 @@ let
   checks = {
     searchableFeatureFiles = lib.all (path: builtins.pathExists (flake.outPath + "/${path}")) [
       "profiles/desktops/desktop-mango.nix"
-      "profiles/desktops/desktop-hyprland.nix"
+      "profiles/desktops/desktop.nix"
       "aspects/desktops/mango/mango.nix"
-      "aspects/desktops/mango/mango-wrapper.nix"
-      "aspects/desktops/mango/mango-nixos.nix"
-      "aspects/desktops/mango/mango-home.nix"
       "aspects/desktops/mango/mango-bindings.nix"
-      "aspects/desktops/hyprland/hyprland-bindings.nix"
-      "aspects/desktops/hyprland/hyprland.nix"
-      "aspects/desktops/hyprland/hyprland-app-bindings.nix"
+      "aspects/desktops/xdg-portals.nix"
       "aspects/shell/mvim.nix"
       "outputs/ares.nix"
       "outputs/lyra.nix"
@@ -116,9 +110,6 @@ let
     ];
     systemProfileDoesNotSelectHome =
       !(mangoSystem ? home-manager) && mangoSystem.custom.desktop.sessions.mango.name == "mango";
-    bareHyprlandDoesNotSelectApps =
-      lib.hasInfix ''hl.bind("SUPER + Q",'' hyprlandHome.wayland.windowManager.hyprland.extraConfig
-      && !(lib.hasInfix ''hl.bind("SUPER + A",'' hyprlandHome.wayland.windowManager.hyprland.extraConfig);
     xdgStillIncludesKdeConnect =
       xdgHome.services.kdeconnect.enable
       && xdgHome.services.kdeconnect.indicator
@@ -163,8 +154,8 @@ let
     ) (builtins.attrValues flake.nixosConfigurations);
     actualNovaHomeValue = (homes nova).maroun.custom.duxshell.layout.value == "island";
     wrapperExtensionsPreserved =
-      extendedWrapper.config.flake.nixosConfigurations.nova.config.custom.desktop.mango.package.drvPath
-      != nova.config.custom.desktop.mango.package.drvPath;
+      extendedWrapper.config.flake.nixosConfigurations.nova.config.programs.mango.package.drvPath
+      != nova.config.programs.mango.package.drvPath;
     darwinUserSchema = (homes flake.darwinConfigurations.lyra).mdeeb.programs.aerospace.enable.value;
     hostVersionsPreserved = lib.all (
       name:

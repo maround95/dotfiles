@@ -3,9 +3,8 @@
   imports = [
     ./base/nixos-common.nix
     ./development/development.nix
-    ./desktops/desktop-hyprland.nix
     ./desktops/desktop-mango.nix
-    ./desktops/desktop-apps.nix
+    ./desktops/desktop.nix
     ./desktops/desktop-darwin.nix
     ./shell/shell-maroun.nix
     ./shell/shell-root.nix

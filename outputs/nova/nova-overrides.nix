@@ -13,11 +13,7 @@
 
   custom.primaryUser = "maroun";
   custom.hardware.networking.wifi.backend = "wpa_supplicant";
-  custom.desktop.preferred = "hyprland";
-  custom.desktop.shells = {
-    mango = "dms";
-    hyprland = "waybar";
-  };
+  custom.desktop.preferred = "mango";
   custom.desktop.displayManager.greetd.user = "maroun";
 
   i18n.supportedLocales = [

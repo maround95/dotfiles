@@ -20,7 +20,7 @@ in
           imports = [
             modules.nixos.profile-common
             modules.nixos.profile-development-docker
-            modules.nixos.profile-desktop-hyprland
+            modules.nixos.profile-desktop-mango
             modules.nixos.homeManager
 
             modules.nixos.plasma
@@ -42,7 +42,7 @@ in
             maroun = {
               imports = [
                 modules.homeManager.profile-shell-maroun
-                modules.homeManager.profile-desktop-hyprland
+                modules.homeManager.profile-desktop-mango
                 (inputs.secrets.homeManagerModules.zeus-maroun or { })
               ];
               home.stateVersion = "25.11";

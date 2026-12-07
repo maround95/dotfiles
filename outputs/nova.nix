@@ -21,7 +21,6 @@ in
             modules.nixos.profile-common
             modules.nixos.profile-laptop
             modules.nixos.profile-development
-            modules.nixos.profile-desktop-hyprland
             modules.nixos.profile-desktop-mango
             modules.nixos.homeManager
 
@@ -45,8 +44,7 @@ in
             maroun = {
               imports = [
                 modules.homeManager.profile-shell-maroun
-                modules.homeManager.profile-desktop-hyprland
-                modules.homeManager.mango-apps
+                modules.homeManager.profile-desktop-mango
                 modules.homeManager.sops
                 ./nova/nova-maroun-overrides.nix
                 (inputs.secrets.homeManagerModules.nova-maroun or { })

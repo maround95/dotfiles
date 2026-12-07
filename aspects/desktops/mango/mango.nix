@@ -1,65 +1,45 @@
 { config, inputs, ... }:
 let
   modules = config.flake.modules;
-  # Capture the outer registry so wrapper contributions in extended flakes
-  # are honored too; inputs.self can still refer to the unextended flake.
-  mkMango =
-    { pkgs, backend }:
-    config.flake.wrappers.mangowc.wrap {
-      inherit pkgs;
-      imports = [ ./mango-bindings.nix ];
-      desktopShell = {
-        inherit backend;
-        package =
-          if backend == "dms" then
-            inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dux-shell
-          else
-            null;
-      };
-    };
+  mango = config.flake.wrappers.mangowc;
 in
 {
   imports = [ inputs.nix-wrapper-modules.flakeModules.wrappers ];
 
-  flake.wrappers.mangowc = ./mango-wrapper.nix;
-  flake.modules.nixos.mango = { config, pkgs, ... }: {
+  flake.wrappers.mangowc = { pkgs, ... }: {
     imports = [
-      modules.nixos.desktop-shell
-      modules.nixos.desktop-default-session
-      ./mango-nixos.nix
+      inputs.nix-wrapper-modules.wrapperModules.mangowc
+      ./mango-bindings.nix
     ];
-    custom.desktop.mango.package = mkMango {
-      inherit pkgs;
-      backend = config.custom.desktop.shells.mango;
+    duxPackage = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dux-shell;
+  };
+
+  flake.modules.nixos.mango = { config, ... }: {
+    imports = [
+      mango.install
+      modules.nixos.wayland
+      modules.nixos.xdg-portals
+      modules.nixos.desktop-default-session
+    ];
+    programs.mango = {
+      enable = true;
+      package = config.wrappers.mangowc.wrapper;
+    };
+    wrappers.mangowc.enable = true;
+    custom.desktop.sessions.mango = {
+      name = "mango";
+      cmd = "${config.programs.mango.package}/bin/mango";
     };
   };
-  flake.modules.homeManager.mango-apps =
-    {
-      config,
-      pkgs,
-      osConfig ? null,
-      ...
-    }:
-    let
-      systemMango = if osConfig == null then null else osConfig.custom.desktop.mango.package or null;
-    in
-    {
-      imports = [
-        modules.homeManager.desktop-shell
-        ./mango-home.nix
-      ];
-      home.packages = [
-        (
-          if systemMango != null then
-            systemMango
-          else
-            mkMango {
-              inherit pkgs;
-              backend = config.custom.desktop.shells.mango;
-            }
-        )
-      ];
-    };
+
+  flake.modules.homeManager.mango-apps = {
+    imports = [
+      mango.install
+      modules.homeManager.duxshell
+      modules.homeManager.xdg-portals
+    ];
+    wrappers.mangowc.enable = true;
+  };
 
   perSystem = { pkgs, ... }: {
     wrappers.packages.mangowc = !pkgs.stdenv.hostPlatform.isLinux;

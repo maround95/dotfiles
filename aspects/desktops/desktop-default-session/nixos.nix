@@ -40,7 +40,7 @@ in
       default = { };
       description = ''
         Session definitions contributed by enabled desktop environment modules.
-        Example: custom.desktop.sessions.hyprland = { name = "hyprland"; cmd = "start-hyprland"; };
+        Example: custom.desktop.sessions.mango = { name = "mango"; cmd = "mango"; };
       '';
     };
 

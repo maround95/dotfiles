@@ -25,10 +25,6 @@
       url = "github:bandithedoge/nixpkgs-firefox-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hyprland = {
-      url = "github:hyprwm/Hyprland/76edafffc68951a66b094806659ac4823e22c624";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     hardware.url = "github:nixos/nixos-hardware/master";
     disko = {
       url = "github:nix-community/disko";

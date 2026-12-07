@@ -4,6 +4,6 @@ let
 in
 {
   flake.modules.homeManager.wallust = {
-    imports = [ home.desktop-shell home.theme ./wallust-home.nix ];
+    imports = [ home.theme ./wallust-home.nix ];
   };
 }

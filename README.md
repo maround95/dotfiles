@@ -21,14 +21,15 @@ its Home Manager counterpart.
 
 ```text
 profiles/
-  desktops/desktop-{hyprland,mango}.nix   # paired NixOS and HM import lists
-  desktops/desktop-{apps,darwin}.nix
+  desktops/desktop-mango.nix             # paired NixOS and HM import lists
+  desktops/{desktop,desktop-darwin}.nix
   development/development.nix            # Podman and Docker variants
   shell/shell-{maroun,root}.nix
   base/{nixos-common,nixos-laptop,home-base,home-wsl}.nix
 aspects/
-  desktops/{hyprland,mango}/             # implementations, wrappers, bindings
-  desktops/{desktop-shell,desktop-default-session,duxshell,waybar}/
+  desktops/mango/                        # implementations, wrapper, bindings
+  desktops/{desktop-default-session,duxshell}/
+  desktops/{wayland,xdg-portals}.nix      # shared capabilities, portal policy
   desktop-apps/                         # app-named files and asset directories
   appearance/                          # fonts, theme, Wallust
   shell/                               # shells, mvim, Yazi, tmux, workmux
@@ -50,21 +51,18 @@ Examples:
 | --- | --- |
 | What does the Mango desktop include? | `profiles/desktops/desktop-mango.nix` |
 | What does Nova select, including every user? | `outputs/nova.nix` |
-| Which shell provider does Nova use? | `outputs/nova/nova-overrides.nix` |
+| Where is the desktop shell configured? | `aspects/desktops/duxshell/` |
 | What are Nova Maroun's home overrides? | `outputs/nova/nova-maroun-overrides.nix` |
 | Where are Mango's module registrations? | `aspects/desktops/mango/mango.nix` |
-| Where are Hyprland's module registrations? | `aspects/desktops/hyprland/hyprland.nix` |
-| Mango package/version or session wrapper? | `aspects/desktops/mango/mango-wrapper.nix` |
+| Mango package and installation? | `aspects/desktops/mango/mango.nix` (upstream wrapper) |
 | Mango keybindings? | `aspects/desktops/mango/mango-bindings.nix` |
-| Hyprland window/workspace bindings? | `aspects/desktops/hyprland/hyprland-bindings.nix` |
-| Hyprland launcher, clipboard, media bindings? | `aspects/desktops/hyprland/hyprland-app-bindings.nix` |
 | KDE Connect system and user integration? | `aspects/desktop-apps/kdeconnect.nix` |
 | Logitech G502 receiver sleep fix? | `aspects/hardware/logitech-g502-wakeup.nix` |
 
 Use full-path filename search from the repo root: mvim `Space f f` (or
 `Space f g` for tracked files); Yazi `z` for fuzzy jumping or `s` for filename
 search via fd. Feature-qualified implementation basenames also work in pickers
-that emphasize only filenames. Mango and Hyprland have feature-named registry
+that emphasize only filenames. Mango has a feature-named registry
 entry points, so filename search and module-definition jumps reach the same
 recognizable file. Other directories retain `default.nix` entry points.
 Plain downstream files hold substantial implementations and shared declarations.
@@ -81,10 +79,10 @@ settings, not hidden composition. Do not create empty per-user override files.
 Hardware and disks remain visible literal imports.
 
 With `flake-nav.nvim` enabled in mvim, use `gd`/`gr` on registry imports. For
-example, `modules.homeManager.mango-apps` in `outputs/nova.nix` leads to
-`aspects/desktops/mango/mango.nix`; its `./mango-home.nix` import leads to the
-implementation. References include both the inline output and
-`profiles/desktops/desktop-mango.nix`. Use `:FlakeNav info` to inspect the index
+example, `homeManager.mango-apps` in `profiles/desktops/desktop-mango.nix` leads to
+`aspects/desktops/mango/mango.nix`, which selects the wrapped package and its
+shipped systemd target. The output's `profile-desktop-mango` import leads to that explicit
+profile. Use `:FlakeNav info` to inspect the index
 and `:FlakeNav reindex` to refresh it after layout changes. The plugin complements
 nixd's evaluated option schemas; it does not replace nixd or require another
 composition layer. Editor packaging/activation remains owned by `~/.nvim-maroun`;
@@ -148,11 +146,9 @@ Pure downstream implementations remain path-backed where useful, especially
 shared option declarations that must deduplicate across repeated imports. For
 example, Wallust composition captures its dependencies outside `wallust-home.nix`, while
 the implementation and its option declarations remain in that imported file.
-Simple aspects keep nested family definitions in one file. Waybar retains a
-path-backed `waybar-home.nix` for its shared option declarations; Dux's repeated HM
-implementation likewise lives in `aspects/desktops/duxshell/duxshell-home.nix`. Nova composes the
-full Hyprland profile plus `mango-apps`, rather than importing two full profiles
-that would repeat the common app collection.
+Simple aspects keep nested family definitions in one file. Dux's repeated HM
+implementation lives in `aspects/desktops/duxshell/duxshell-home.nix`.
+Each Linux output selects the complete Mango profile explicitly on both sides.
 
 Concrete host/user composition is not exported through `flake.modules`.
 Public and private definitions of the same reusable aspect or profile are still
@@ -218,8 +214,7 @@ home-manager.users = {
   maroun = {
     imports = [
       modules.homeManager.profile-shell-maroun
-      modules.homeManager.profile-desktop-hyprland
-      modules.homeManager.mango-apps
+      modules.homeManager.profile-desktop-mango
       modules.homeManager.sops
       ./nova/nova-maroun-overrides.nix
       (inputs.secrets.homeManagerModules.nova-maroun or { })
@@ -313,29 +308,16 @@ of all removed host/user registry names. Older `modules.secrets` exports must al
 migrate to the native exports above. No remote input or lock update is required
 here, and no separately maintained private template is modified.
 
-## Desktop shell providers
+## Mango and Dux desktop
 
-The Hyprland and Mango integrations select their desktop shell independently:
-
-```nix
-custom.desktop.shells = {
-  mango = "dms";
-  hyprland = "waybar";
-};
-```
-
-These are Nova's selections; other hosts retain Waybar. Embedded Home Manager
-inherits the system selections so the Mango login wrapper and user configuration
-agree. Standalone Home Manager can set the same options directly. To use Dux in
-Hyprland too, change only `custom.desktop.shells.hyprland` to `"dms"`.
-
-`waybar` selects the existing bar, launcher, Dunst, SwayOSD, wallpaper daemon and
-clipboard watchers. `dms` selects the canonical `packages.<system>.dux-shell`
+All four Linux hosts prefer Mango and explicitly select Dux through their desktop
+profiles. There is no shell-provider option or provider-to-session registry.
+Dux supplies the bar, launcher, notifications, clipboard, wallpaper, OSD and power
+controls. It uses the canonical `packages.<system>.dux-shell`
 export, always sourced from the locked `unstable-small` channel, independent of
 each host's main channel. Quickshell comes from the same package set. The
 `duxshell` input supplies only matching 2.0 module and plugin sources.
-Services start only for their assigned compositor sessions; both sets of
-packages can remain installed when the sessions use different providers.
+Services start only for `mango-session.target`.
 This assumes one graphical session per user at a time, not concurrent isolated
 sessions sharing the same user service manager.
 
@@ -375,19 +357,54 @@ remains unchanged.
 
 Wallust exposes `custom.wallust.package` and `custom.wallust.settings`, links
 colorschemes under `~/.config/wallust/colorschemes`, and generates templates for
-Kitty, Rofi, Waybar, Hyprland, Neovim, Zellij, and Dunst as applicable. Initial
+Kitty, Neovim, Zellij, and Dux. Initial
 palette generation uses `custom.theme.colorscheme`; application aspects still
 own their settings and consume those generated files.
 
 `custom.wallust.settings` is the complete effective TOML configuration, including
-shared and provider-specific templates. Defaults are defined per field and merge
+shared and Dux templates. Defaults are defined per field and merge
 through normal module priorities. File generation serializes that value directly;
 there is no hidden second merge of defaults during generation.
 
 `Super+A` launches applications, `Super+Q` closes the active window once, and
-`Super+D` is unbound in both compositors. Nix owns compositor configuration: do
+`Super+D` is unbound in Mango. Nix owns compositor configuration: do
 not run `dms setup` against the generated Mango wrapper. Dux does not change the
 greeter, preferred compositor, or idle/lid/suspend policy.
+
+The wrapped `mango` binary is the login entry point. Mango
+itself sets its desktop identity, imports the live environment, starts its shipped
+`mango-session.target`, and stops the graphical session and clears activation
+variables on exit. The pinned nix-wrapper-modules Mango wrapper and its systemd
+`.install` integration handle package and target registration.
+There is no local Mango version override or desktop-file rewrite.
+There is no custom launcher, activation script, lock or lifecycle target.
+This assumes one graphical session per user.
+Keyboard layouts retain `us,ara,de` with Super+Space;
+the monitor override remains Mango's `~/.config/mango/monitors-local.conf`.
+Existing Hyprland monitor Lua files are not translated automatically. Common
+Anydesk/JetBrains rules are translated where Mango supports them; decoration,
+animation and tiled-window centering follow Mango rather than imitating Hyprland.
+
+`aspects/desktops/xdg-portals.nix` owns GTK fallback and wlr screenshot/screencast
+routing for Mango. Embedded HM uses the NixOS policy; standalone HM installs user
+portal definitions and requires a host with working PipeWire and graphical support.
+Plasma and Sway keep their own policies. Greetd remains an explicitly selected
+system aspect, not part of the home application collection.
+
+Waybar scripts had no independent repository consumers; audio/brightness and
+network/Bluetooth controls move to Dux rather than retaining orphan bar helpers.
+NetworkManager, Bluetooth/Blueman, PipeWire, general desktop tools and shared
+appearance remain unchanged.
+
+### Runtime acceptance (not satisfied by evaluation)
+
+Before deploying, test login/logout, abnormal compositor exit, a second login,
+Dux startup/cleanup, launcher/notifications, clipboard, volume/microphone,
+brightness, network/Bluetooth controls, screenshot bindings, file dialogs,
+browser screen sharing, monitor overrides, layout switching, lock/unlock and
+power actions. Check `systemctl --user status mango-session.target dms.service`
+inside the session; after logout neither should remain active.
+Do not treat successful package builds as proof of hardware or portal behavior.
 
 ## Consumer-owned system contracts
 
@@ -426,7 +443,7 @@ secure-boot integration passes the same effective value to Lanzaboote.
 No builds, activations, or real private repo are needed:
 
 ```sh
-for suite in core channels extensions desktop-shell aspects boot-settings navigation; do
+for suite in core channels extensions desktop aspects boot-settings navigation; do
   nix eval --impure --json --no-write-lock-file --expr "import ./tests/$suite.nix { flake = builtins.getFlake (toString ./.); }"
 done
 ```

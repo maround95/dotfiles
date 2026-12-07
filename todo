@@ -23,6 +23,7 @@ add mvim-scrollback declaratively
 zsh alias/fun: history search -> open file at entry
 nix-registry
 nh?
+dux: add bluetooth
 
 tmux: set-clipboard on
 
