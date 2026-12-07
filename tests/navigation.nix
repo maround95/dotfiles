@@ -154,8 +154,8 @@ let
     ) (builtins.attrValues flake.nixosConfigurations);
     actualNovaHomeValue = (homes nova).maroun.custom.duxshell.layout.value == "island";
     wrapperExtensionsPreserved =
-      extendedWrapper.config.flake.nixosConfigurations.nova.config.programs.mango.package.drvPath
-      != nova.config.programs.mango.package.drvPath;
+      extendedWrapper.config.flake.nixosConfigurations.nova.config.wrappers.mangowc.wrapper.drvPath
+      != nova.config.wrappers.mangowc.wrapper.drvPath;
     darwinUserSchema = (homes flake.darwinConfigurations.lyra).mdeeb.programs.aerospace.enable.value;
     hostVersionsPreserved = lib.all (
       name:

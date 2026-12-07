@@ -385,9 +385,22 @@ Existing Hyprland monitor Lua files are not translated automatically. Common
 Anydesk/JetBrains rules are translated where Mango supports them; decoration,
 animation and tiled-window centering follow Mango rather than imitating Hyprland.
 
-`aspects/desktops/xdg-portals.nix` owns GTK fallback and wlr screenshot/screencast
-routing for Mango. Embedded HM uses the NixOS policy; standalone HM installs user
-portal definitions and requires a host with working PipeWire and graphical support.
+Mango's packaged `mango-portals.conf` owns GTK fallback, wlr screenshot/screencast
+routing and `Inhibit=none`, without selecting a keyring backend.
+`aspects/desktops/xdg-portals.nix` installs the portal backends; the NixOS Mango
+adapter registers its packaged preferences. The HM desktop profile does not select
+portal ownership. When HM should manage portals, whether embedded or standalone,
+add this to the user composition alongside the Mango profile:
+
+```nix
+{ config, ... }: {
+  imports = [ modules.homeManager.xdg-portals ];
+  xdg.portal.configPackages = [ config.wrappers.mangowc.wrapper ];
+}
+```
+
+Otherwise the host owns portal integration.
+HM-managed portals still require a host with working PipeWire and graphical support.
 Plasma and Sway keep their own policies. Greetd remains an explicitly selected
 system aspect, not part of the home application collection.
 

@@ -11,6 +11,9 @@ in
       inputs.nix-wrapper-modules.wrapperModules.mangowc
       ./mango-bindings.nix
     ];
+    package = (pkgs.mangowc or pkgs.mango).overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./special-active-ipc.patch ];
+    });
     duxPackage = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dux-shell;
   };
 
@@ -21,14 +24,12 @@ in
       modules.nixos.xdg-portals
       modules.nixos.desktop-default-session
     ];
-    programs.mango = {
-      enable = true;
-      package = config.wrappers.mangowc.wrapper;
-    };
     wrappers.mangowc.enable = true;
+    services.displayManager.sessionPackages = [ config.wrappers.mangowc.wrapper ];
+    xdg.portal.configPackages = [ config.wrappers.mangowc.wrapper ];
     custom.desktop.sessions.mango = {
       name = "mango";
-      cmd = "${config.programs.mango.package}/bin/mango";
+      cmd = "${config.wrappers.mangowc.wrapper}/bin/mango";
     };
   };
 
@@ -36,7 +37,6 @@ in
     imports = [
       mango.install
       modules.homeManager.duxshell
-      modules.homeManager.xdg-portals
     ];
     wrappers.mangowc.enable = true;
   };

@@ -5,7 +5,7 @@ let
   lib = nova.pkgs.lib;
   system = nova.config;
   home = system.home-manager.users.maroun;
-  mango = system.programs.mango.package;
+  mango = system.wrappers.mangowc.wrapper;
   dux = flake.packages.x86_64-linux.dux-shell;
   failures = c: map (a: a.message) (builtins.filter (a: !a.assertion) c.assertions);
   variant = module: (nova.extendModules { modules = [ module ]; }).config.home-manager.users.maroun;
@@ -22,8 +22,35 @@ let
   };
   standalone = (flake.lib.core.mkHomeOutput {
     system = "x86_64-linux"; user = "check";
-    modules = [ flake.modules.homeManager.profile-base flake.modules.homeManager.profile-desktop-mango ];
+    modules = [
+      flake.modules.homeManager.profile-base
+      flake.modules.homeManager.profile-desktop-mango
+      flake.modules.homeManager.xdg-portals
+      ({ config, ... }: {
+        xdg.portal.configPackages = [ config.wrappers.mangowc.wrapper ];
+      })
+    ];
   }).config;
+  embeddedHome = userPortals: (flake.lib.core.mkNixosOutput {
+    system = "x86_64-linux";
+    modules = [
+      flake.modules.nixos.homeManager
+      {
+        system.stateVersion = "26.11";
+        # Required by HM portal discovery with useUserPackages.
+        environment.pathsToLink = [ "/share/applications" "/share/xdg-desktop-portal" ];
+        home-manager.users.check.imports = [
+          flake.modules.homeManager.profile-base
+          flake.modules.homeManager.mango-apps
+        ] ++ lib.optional userPortals ({ config, ... }: {
+          imports = [ flake.modules.homeManager.xdg-portals ];
+          xdg.portal.configPackages = [ config.wrappers.mangowc.wrapper ];
+        });
+      }
+    ];
+  }).config;
+  embeddedUserPortals = embeddedHome true;
+  embeddedNoPortals = embeddedHome false;
   isolated = (flake.lib.core.mkNixosOutput {
     system = "x86_64-linux";
     modules = [ flake.modules.nixos.profile-desktop-mango { system.stateVersion = "26.11"; } ];
@@ -62,7 +89,9 @@ let
     isolatedSystemComplete =
       isolated.xdg.portal.enable
       && isolated.xdg.portal.wlr.enable
-      && isolated.xdg.portal.config.mango."org.freedesktop.impl.portal.ScreenCast" == "wlr"
+      && !(isolated.xdg.portal.config ? mango)
+      && builtins.elem isolated.wrappers.mangowc.wrapper isolated.xdg.portal.configPackages
+      && !(isolated.environment.etc ? "xdg/xdg-desktop-portal/mango-portals.conf")
       && isolated.programs.dconf.enable && isolated.programs.xwayland.enable
       && isolated.security.polkit.enable
       && isolated.security.pam.services ? dankshell
@@ -70,8 +99,22 @@ let
     standaloneComplete =
       standalone.programs.dank-material-shell.enable
       && standalone.xdg.portal.enable
+      && standalone.xdg.portal.config == { }
+      && builtins.elem standalone.wrappers.mangowc.wrapper standalone.xdg.portal.configPackages
+      && home.xdg.portal.configPackages == [ ]
       && standalone.systemd.user.packages != [ ]
       && failures standalone == [ ];
+    explicitPortalOwnership =
+      !home.xdg.portal.enable
+      && !embeddedNoPortals.xdg.portal.enable
+      && !embeddedNoPortals.home-manager.users.check.xdg.portal.enable
+      && embeddedNoPortals.home-manager.users.check.xdg.portal.configPackages == [ ]
+      && !embeddedUserPortals.xdg.portal.enable
+      && embeddedUserPortals.home-manager.users.check.xdg.portal.enable
+      && builtins.elem
+        embeddedUserPortals.home-manager.users.check.wrappers.mangowc.wrapper
+        embeddedUserPortals.home-manager.users.check.xdg.portal.configPackages
+      && failures embeddedUserPortals.home-manager.users.check == [ ];
     bindings =
       builtins.elem "SUPER,Q,killclient" mango.desktopBindings.bind
       && builtins.elem "SUPER,A,spawn,${lib.getExe dux} ipc call launcher toggle" mango.desktopBindings.bind

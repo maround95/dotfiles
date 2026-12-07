@@ -1,6 +1,19 @@
 { config, lib, pkgs, ... }:
 let
   ipc = "${lib.getExe config.duxPackage} ipc call";
+  swipe = pkgs.writeShellApplication {
+    name = "mango-swipe";
+    runtimeInputs = [ config.package pkgs.jq ];
+    text = ''
+      action="$(mmsg get all-monitors | jq -er --arg action "$1" '
+        .monitors[] | select(.active) |
+        if .active_tags == [0] then "leaveoverview"
+        elif .special_active then "toggle_special_tag"
+        else $action end
+      ')"
+      mmsg dispatch "$action"
+    '';
+  };
   screenshot = pkgs.writeShellApplication {
     name = "mango-screenshot";
     runtimeInputs = with pkgs; [ grim slurp wl-clipboard xdg-user-dirs coreutils ];
@@ -37,8 +50,8 @@ in
     gesturebind = [
       "NONE,left,3,viewtoright"
       "NONE,right,3,viewtoleft"
-      "NONE,up,3,spawn,${ipc} launcher toggle"
-      "NONE,down,3,toggle_special_tag"
+      "NONE,up,3,spawn,${lib.getExe swipe} toggleoverview"
+      "NONE,down,3,spawn,${lib.getExe swipe} toggle_special_tag"
     ];
     bind = [
       "SUPER,Q,killclient"

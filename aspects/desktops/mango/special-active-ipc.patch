@@ -1,0 +1,11 @@
+diff --git a/src/ipc/ipc.c b/src/ipc/ipc.c
+--- a/src/ipc/ipc.c
++++ b/src/ipc/ipc.c
+@@ -654,6 +654,7 @@
+ cJSON *build_monitor_json(Monitor *m) {
+ 	cJSON *resp = cJSON_CreateObject();
+ 	cJSON_AddStringToObject(resp, "name", m->wlr_output->name);
+ 	cJSON_AddBoolToObject(resp, "active", m == server.selected_monitor);
++	cJSON_AddBoolToObject(resp, "special_active", is_special_active(m));
+ 	cJSON_AddBoolToObject(resp, "is_hdr", m->is_hdr_enabling);
+ 	cJSON_AddBoolToObject(resp, "is_vrr", m->is_vrr_enabling);
