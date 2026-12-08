@@ -43,6 +43,7 @@ in
               imports = [
                 modules.homeManager.profile-shell-maroun
                 modules.homeManager.profile-desktop-mango
+                modules.homeManager.sops
                 (inputs.secrets.homeManagerModules.zeus-maroun or { })
               ];
               home.stateVersion = "25.11";

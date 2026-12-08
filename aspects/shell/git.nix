@@ -72,6 +72,7 @@
       gcp = "git cherry-pick";
       gcpa = "git cherry-pick --abort";
       gcpc = "git cherry-pick --continue";
+      gcpcnh = "git -c core.hooksPath=/dev/null cherry-pick --continue";
     };
   };
 }

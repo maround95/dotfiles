@@ -28,31 +28,11 @@ remove waybar
 duxshell keybinds
 mango is not self-sufficient
 cleanup collector/duplication...
+tealdeer intead of tldr
+cleanup toolchains - enabled rust adds "$HOME/.cargo/bin" to PATH
+zsh-vi-mode
 
-tmux: set-clipboard on
-
-mvim: Pin unnamed buffer
-mvim: surround
-mvim: yazi recent/cwd memory
-mvim: treesitter select
-mvim: nix indentation, nix ' pairs - vim sleuth??
-mvim: tab listchar not visible, probably because of indendation guides
-mvim: lazygit edit
-mvim: cf that works even w/o lsp
-mvim: mini.ai, mini...
-mvim: autopairs sucks
-mvim: diff (no git), diff dirs, wait for 0.12
-mvim: filename in lualine relative to root
-mvim: pin buffers
-mvim: Use new Undotree, wait for 0.12
-mvim: dap session indicator
-mvim: vim.g.mkdp_auto_close = 0
-mvim: markdown preview fork
-mvim: nix adds - to w jump
-mvim: treesitter based folds - vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-mvim: diffview-plus vs codediff.nvim
-mvim: cokeline moving between buffers disorienting
-hypr-monitors shortcut
+mango-monitors shortcut
 tmux float resize or resize in general
 
 darwin: iterm2 vs ghostty
