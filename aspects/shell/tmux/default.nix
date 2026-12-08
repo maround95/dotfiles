@@ -8,15 +8,6 @@
       ...
     }:
     let
-      inherit (lib)
-        attrByPath
-        attrNames
-        concatStringsSep
-        escapeRegex
-        filterAttrs
-        map
-        ;
-
       system = pkgs.stdenv.hostPlatform.system;
       tmuxPackage = pkgs.tmux;
       seshPackage = pkgs.sesh;
@@ -30,13 +21,11 @@
         sesh = seshPackage;
       };
 
-      mvimScrollbackExe = lib.getExe (inputs.nvim-maroun.lib.mkMvimScrollback { inherit system; });
-      mvimPackagesWithTmuxSupport = attrNames (
-        filterAttrs (
-          _: drv: attrByPath [ "passthru" "tmux-support" ] false drv
-        ) inputs.nvim-maroun.packages.${system}
-      );
-      mvimPattern = "(${concatStringsSep "|" (map escapeRegex mvimPackagesWithTmuxSupport)})";
+      navigation = config.custom.tmux.navigation;
+      mvimScrollbackExe = lib.getExe (inputs.nvim-maroun.wrappers.mvim-scrollback.wrap {
+        inherit pkgs navigation;
+      });
+      mvimPattern = "mvim(-nightly|-scrollback)?";
       zshSeshPick = ''
         bindkey -M viins -r '^B'
         bindkey -M vicmd -r '^B'
@@ -56,20 +45,22 @@
       '';
     in
     {
-      home.packages = [
+      options.custom.tmux.navigation = import ./navigation.nix { inherit pkgs tmuxTools; };
+
+      config.home.packages = [
         tmuxPackage
         seshPackage
       ];
 
-      programs.zsh.shellAliases.n = ''
+      config.programs.zsh.shellAliases.n = ''
         sh -c 'f="''${XDG_RUNTIME_DIR:-''${TMPDIR:-/tmp}}/tmux-misc-counter-$(id -u)"; n=$(($(cat "$f" 2>/dev/null || echo 0)+1)); printf "%s\n" "$n" > "$f"; exec tmux new-session -s "misc-$n"'
       '';
 
-      programs.zsh.initContent = lib.mkAfter ''
+      config.programs.zsh.initContent = lib.mkAfter ''
         ${zshSeshPick}
       '';
 
-      xdg.configFile."${tmuxRel}/tmux.conf".text = # tmux
+      config.xdg.configFile."${tmuxRel}/tmux.conf".text = # tmux
         ''
           set -g default-terminal 'xterm-256color'
 
@@ -101,12 +92,6 @@
 
           # Bigger scrollback buffer
           set-option -g history-limit 50000
-
-          # Set navigation commands as tmux options
-          set -gq @nav_left  '${tmuxTools}/bin/tmux-nav pane left'
-          set -gq @nav_right '${tmuxTools}/bin/tmux-nav pane right'
-          set -gq @nav_up    'tmux select-pane -U -Z'
-          set -gq @nav_down  'tmux select-pane -D -Z'
 
           # new window/pane starts in the same working directory as the current pane
           bind '"' split-window -c "#{pane_current_path}"
@@ -141,10 +126,10 @@
           # Is mvim running inside the current pane?
           is_mvim="${tmuxTools}/bin/tmux-is-pane-running '#{pane_tty}' '${mvimPattern}'"
 
-          bind -T root -n 'M-h' if-shell "$is_mvim" 'send-keys M-h' "run-shell '#{@nav_left}'"
-          bind -T root -n 'M-j' if-shell "$is_mvim" 'send-keys M-j' "run-shell '#{@nav_down}'"
-          bind -T root -n 'M-k' if-shell "$is_mvim" 'send-keys M-k' "run-shell '#{@nav_up}'"
-          bind -T root -n 'M-l' if-shell "$is_mvim" 'send-keys M-l' "run-shell '#{@nav_right}'"
+          bind -T root -n 'M-h' if-shell "$is_mvim" 'send-keys M-h' "run-shell '${navigation.left}'"
+          bind -T root -n 'M-j' if-shell "$is_mvim" 'send-keys M-j' "run-shell '${navigation.down}'"
+          bind -T root -n 'M-k' if-shell "$is_mvim" 'send-keys M-k' "run-shell '${navigation.up}'"
+          bind -T root -n 'M-l' if-shell "$is_mvim" 'send-keys M-l' "run-shell '${navigation.right}'"
 
           # Toggle floating session
           bind f run-shell ' \

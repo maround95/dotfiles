@@ -7,15 +7,15 @@
       ...
     }:
     let
-      system = pkgs.stdenv.hostPlatform.system;
       themeToNvim = {
         nightfox = "nightfox";
         "rose-pine" = "rose-pine";
       };
       nvimColorscheme = themeToNvim.${config.custom.theme.colorscheme} or "nightfox";
-      mvim = inputs.nvim-maroun.lib.mkMvim {
-        inherit system;
-        categories.colorscheme = nvimColorscheme;
+      mvim = inputs.nvim-maroun.wrappers.mvim.wrap {
+        inherit pkgs;
+        navigation = config.custom.tmux.navigation or { };
+        envDefault.MVIM_COLORSCHEME = nvimColorscheme;
       };
 
     in
